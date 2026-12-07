@@ -26,7 +26,7 @@ describe('cards Open Graph', () => {
   });
 
   it('usa os tokens do site, nao hex avulsos', () => {
-    // Os hex saem de src/styles/tokens.css via readTokens (check-tokens.mjs):
+    // Os hex saem do tokens.css do @fgscaglioni/design via readTokens:
     // copiar hex à mão aqui e no script era a deriva que este teste impedia.
     expect(source).toContain('readTokens');
     expect(source).not.toMatch(/#[0-9A-Fa-f]{6}/);
@@ -34,9 +34,9 @@ describe('cards Open Graph', () => {
     expect(source).not.toContain('#0D9488');
   });
 
-  it('titulo em serifa romana, nunca italica', () => {
+  it('titulo na display do sistema, nunca italica', () => {
     const h1 = source.match(/h1\s*\{[^}]*\}/s)?.[0] ?? '';
-    expect(h1).toContain('Instrument Serif');
+    expect(h1).toContain('Inter Tight');
     expect(h1).not.toContain('italic');
   });
 

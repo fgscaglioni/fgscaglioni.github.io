@@ -12,32 +12,30 @@ const { title, description, pubDate, tags } = post.data;
 ---
 
 {/*
-  Cartão de post das listas (journal e página de tag). A busca filtra por
+  Item de post das listas (journal e página de tag). A busca filtra por
   .post-card + data-title/data-description, então essa marcação é contrato.
+  A separação é o filete de 1 px do sistema, não padding de seção.
 */}
-<section
-  class="section post-card"
+<article
+  class="post-card border-t border-line py-5"
   data-title={title.toLowerCase()}
   data-description={description.toLowerCase()}
 >
-  <div class="flex items-center gap-2 mb-3">
-    <time
-      datetime={pubDate.toISOString()}
-      class="font-mono text-[11px] text-ink-2 uppercase tracking-widest"
-    >
+  <div class="flex flex-wrap items-center gap-2 mb-3">
+    <time datetime={pubDate.toISOString()} class="mono">
       {formatPostDate(pubDate)}
     </time>
     {tags && tags.length > 0 && (
       <>
-        <span class="text-ink-2">·</span>
+        <span class="text-text-4">·</span>
         {tags.map((tag) => (
           <TagPill {tag} link />
         ))}
       </>
     )}
   </div>
-  <h2 class="text-xl sm:text-2xl font-display text-ink mb-3">
-    <a href={`/blog/${post.id}`} data-astro-prefetch class="hover:text-ink-2 transition-colors">{title}</a>
+  <h2 class="mb-2">
+    <a href={`/blog/${post.id}`} data-astro-prefetch class="link-plain">{title}</a>
   </h2>
-  <p class="text-ink-2 text-sm leading-relaxed">{description}</p>
-</section>
+  <p class="small">{description}</p>
+</article>

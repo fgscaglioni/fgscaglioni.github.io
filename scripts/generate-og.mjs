@@ -5,9 +5,9 @@
  * Por que existe: BaseLayout referencia /og/<slug>.png em og:image. Enquanto nada gerava
  * esses arquivos, todo post anunciava uma imagem 404 e ficava sem preview ao ser compartilhado.
  *
- * Identidade: o card segue a mesma doutrina do site (papel, tinta e fio). Sem raio, sem
- * sombra, sem gradiente. Serie romana no titulo, mono em caixa alta nos rotulos, fio duplo
- * de masthead e um unico acento oxblood.
+ * Identidade: o card segue a mesma doutrina do design system (fundo, tinta e fio).
+ * Sem raio, sem sombra, sem gradiente. Inter Tight no titulo, mono em caixa alta nos
+ * rotulos, fio duplo de masthead e o acento do sistema.
  *
  * Fontes: usa os arquivos variaveis de public/fonts. Os antigos manrope-400/700 e
  * jetbrains-mono-400 nao existem mais desde a consolidacao das fontes, e o card vinha
@@ -32,7 +32,7 @@ const FONTS_DIR = path.join(ROOT, 'public/fonts');
 const SITE = 'fgscaglioni.dev.br';
 const AUTHOR = 'Fabrício Scaglioni';
 
-// Tokens lidos da fonte (src/styles/tokens.css) via check-tokens: o card é um
+// Tokens lidos da fonte (tokens.css do @fgscaglioni/design) via check-tokens: o card é um
 // HTML autônomo fora do build do Astro, mas os hex não são copiados à mão —
 // trocar a paleta no token muda o card junto, sem deriva silenciosa.
 const { light: TOKENS } = readTokens();
@@ -98,14 +98,14 @@ function cardHtml({ title, tags = [], date = '', description = '', kicker = 'Jou
 
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><style>
-  @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; src: url('${font('instrument-serif-400-latin.woff2')}') format('woff2'); }
-  @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 200 800; src: url('${font('manrope-var-latin.woff2')}') format('woff2-variations'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 600; src: url('${font('inter-tight-600-latin.woff2')}') format('woff2-variations'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 600; src: url('${font('inter-400-latin.woff2')}') format('woff2-variations'); }
   @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 800; src: url('${font('jetbrains-mono-var-latin.woff2')}') format('woff2-variations'); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     width: 1200px; height: 630px; padding: 0 72px;
     background: ${PAPER}; color: ${INK_2};
-    font-family: 'Manrope', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     display: flex; flex-direction: column;
   }
   /* Fio duplo de masthead: 4px em cima, 1px embaixo. */
@@ -116,8 +116,8 @@ function cardHtml({ title, tags = [], date = '', description = '', kicker = 'Jou
     letter-spacing: 0.18em; text-transform: uppercase; color: ${ACCENT};
   }
   h1 {
-    font-family: 'Instrument Serif', serif; font-style: normal; font-weight: 400;
-    color: ${INK}; font-size: ${size}px; line-height: 1.1; letter-spacing: -0.01em; margin-top: 18px;
+    font-family: 'Inter Tight', 'Inter', system-ui, sans-serif; font-style: normal; font-weight: 600;
+    color: ${INK}; font-size: ${size}px; line-height: 1.05; letter-spacing: -0.03em; margin-top: 18px;
   }
   .lede {
     margin-top: 22px; font-size: 23px; line-height: 1.5; color: ${INK_2};
@@ -132,7 +132,7 @@ function cardHtml({ title, tags = [], date = '', description = '', kicker = 'Jou
     display: flex; align-items: baseline; justify-content: space-between;
     border-top: 1px solid ${RULE}; padding-top: 22px;
   }
-  .who { font-size: 19px; font-weight: 700; color: ${INK}; }
+  .who { font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 19px; font-weight: 600; color: ${INK}; letter-spacing: -0.01em; }
   .square { width: 8px; height: 8px; background: ${ACCENT}; display: inline-block; margin-right: 10px; }
   .site { font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.08em; color: ${INK_3}; }
 </style></head>

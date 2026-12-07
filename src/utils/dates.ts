@@ -18,3 +18,17 @@ const OPTIONS: Record<PostDateStyle, Intl.DateTimeFormatOptions> = {
 export function formatPostDate(date: Date, style: PostDateStyle = "long"): string {
   return date.toLocaleDateString("pt-BR", { ...OPTIONS[style], timeZone: "UTC" });
 }
+
+/**
+ * "AAAA-MM-DD" → "DD/MM/AAAA", sem passar por `Date`.
+ *
+ * Data de calendário guardada como string não precisa de fuso; converter para
+ * `Date` e formatar é justamente onde o dia anterior aparecia. Se a string não
+ * estiver no formato, devolve o valor original em vez de inventar data.
+ */
+export function formatIsoDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!m) return iso;
+  const [, ano, mes, dia] = m;
+  return `${dia}/${mes}/${ano}`;
+}

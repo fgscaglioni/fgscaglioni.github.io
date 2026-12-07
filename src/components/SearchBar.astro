@@ -2,18 +2,24 @@
 import Icon from "./Icon.astro";
 ---
 
-<div class="relative mb-6">
+{/* Campo composto do sistema: .input-group com o ícone como addon prefixo.
+    O foco da moldura inteira é :focus-within, então o contorno não some. */}
+<div class="field mb-6">
   <label for="search-input" class="sr-only">Buscar no journal</label>
-  <Icon name="magnifying-glass" class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm" />
-  <input
-    id="search-input"
-    type="search"
-    placeholder="Buscar por título ou descrição..."
-    aria-describedby="search-status"
-    class="w-full pl-9 pr-4 py-2.5 border border-rule bg-paper-2 text-sm text-ink-2 placeholder-ink-3 focus:outline-none focus:border-accent transition-colors"
-  />
+  <div class="input-group">
+    <span class="input-group__addon input-group__addon--prefix" aria-hidden="true">
+      <Icon name="magnifying-glass" />
+    </span>
+    <input
+      id="search-input"
+      type="search"
+      placeholder="Buscar por título ou descrição..."
+      aria-describedby="search-status"
+      class="field__input"
+    />
+  </div>
 </div>
-<p id="search-status" role="status" aria-live="polite" class="text-xs text-ink-3 mb-4 hidden"></p>
+<p id="search-status" role="status" aria-live="polite" class="small mb-4 hidden"></p>
 
 <script is:inline>
   function initBlogSearch() {

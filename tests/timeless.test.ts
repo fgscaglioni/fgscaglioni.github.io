@@ -104,7 +104,10 @@ describe('doutrina visual do site', () => {
     for (const { file, lines } of sources) {
       lines.forEach((line, i) => {
         if (!line.includes('!important')) return;
-        if (/shiki/.test(line)) return;
+        // Shiki emite .astro-code e as variáveis --shiki-*; os overrides de
+        // realce (tela e impressão) são o único caso legítimo de !important.
+        const contexto = lines.slice(Math.max(0, i - 3), i + 1).join('\n');
+        if (/shiki|astro-code/.test(contexto)) return;
         // Os !important de prefers-reduced-motion sao necessarios: precisam
         // vencer qualquer animacao declarada por utilitario.
         const janela = lines.slice(Math.max(0, i - 8), i + 1).join('\n');
@@ -125,9 +128,10 @@ describe('doutrina visual do site', () => {
 
   it('o tema escuro so declara cores do Shiki', () => {
     const css = fs.readFileSync(path.join(SRC, 'styles/global.css'), 'utf-8');
-    const blocos = css.match(/^\.dark[^{]*\{[^}]*\}/gm) ?? [];
+    // O tema é data-theme no sistema; nenhum bloco de cor escura além do realce.
+    const blocos = css.match(/^\[data-theme="dark"\][^{]*\{[^}]*\}/gm) ?? [];
     const foraDoShiki = blocos.filter((b) => !/shiki/.test(b));
-    expect(foraDoShiki, 'Blocos .dark que nao sao do Shiki: ' + foraDoShiki.join(' | ')).toEqual([]);
+    expect(foraDoShiki, 'Blocos de tema escuro que nao sao do Shiki: ' + foraDoShiki.join(' | ')).toEqual([]);
   });
 
   it('toda familia de fonte declara fallback de sistema', () => {

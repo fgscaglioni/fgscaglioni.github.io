@@ -3,6 +3,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Navbar from "../../../components/Navbar.astro";
 import BlogToolbar from "../../../components/BlogToolbar.astro";
 import BlogIntro from "../../../components/BlogIntro.astro";
+import PageHeader from "../../../components/PageHeader.astro";
 
 import PostCard from "../../../components/PostCard.astro";
 import { getCollection } from "astro:content";
@@ -39,32 +40,25 @@ const posts = allPosts.filter((post) =>
   <Navbar slot="header" />
 
   <article class="pt-8 pb-16">
-    <section class="section section-first">
-      <div class="flex items-center gap-4 relative">
-        <div>
-          <h1 class="text-3xl sm:text-4xl font-display text-ink">
-            Posts com a tag “{label}”
-          </h1>
-          <p class="text-ink-2 text-xs mt-1 uppercase tracking-widest font-bold">
-            {posts.length} {posts.length === 1 ? "publicação" : "publicações"} no journal
-          </p>
-        </div>
-      </div>
-    </section>
+    <PageHeader
+      kicker="Journal"
+      title={`Posts com a tag “${label}”`}
+      subtitle={`${posts.length} ${posts.length === 1 ? "publicação" : "publicações"} no journal`}
+    />
 
     <section class="section">
       <BlogIntro />
+
+      <BlogToolbar {allTags} {posts} activeTag={tag} />
+
+      <div>
+        {posts.length === 0 && (
+          <p class="small text-center py-12">Nenhum post encontrado com essa tag.</p>
+        )}
+        {posts.map((post) => (
+          <PostCard {post} />
+        ))}
+      </div>
     </section>
-
-    <BlogToolbar {allTags} {posts} activeTag={tag} />
-
-    <div>
-      {posts.length === 0 && (
-        <p class="text-ink-2 text-sm text-center py-12">Nenhum post encontrado com essa tag.</p>
-      )}
-      {posts.map((post) => (
-        <PostCard {post} />
-      ))}
-    </div>
   </article>
 </BaseLayout>

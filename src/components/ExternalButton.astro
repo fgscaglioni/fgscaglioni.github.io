@@ -1,6 +1,10 @@
 ---
 import Icon from "./Icon.astro";
 
+/**
+ * Link de perfil externo. É o .btn--ghost do sistema — antes era uma cópia
+ * local do mesmo desenho (filete, fundo, caixa alta).
+ */
 interface Props {
   href: string;
   icon: string;
@@ -14,7 +18,7 @@ const { href, icon, label } = Astro.props;
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  class="flex items-center gap-2 px-3 py-1.5 border border-rule bg-paper-3 hover:bg-paper-2 hover:text-ink text-xs font-bold uppercase tracking-wider transition-colors duration-150"
+  class="btn btn--ghost"
 >
   <Icon name={icon} size={16} class="inline" />
   {label}

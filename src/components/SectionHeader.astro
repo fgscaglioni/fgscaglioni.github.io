@@ -13,6 +13,6 @@ const { title, kicker, class: className = "" } = Astro.props;
   e uma dependencia que envelhece (lucide muda de nome, de desenho, de pacote).
 */}
 <div class={`mb-4 ${className}`}>
-  {kicker && <p class="label mb-1">{kicker}</p>}
-  <h2 class="text-h2 font-display text-ink">{title}</h2>
+  {kicker && <p class="mono mb-2">{kicker}</p>}
+  <h2>{title}</h2>
 </div>

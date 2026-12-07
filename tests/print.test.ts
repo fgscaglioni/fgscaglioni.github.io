@@ -5,10 +5,11 @@ import * as path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname!, '..');
 
 describe('folha de impressao', () => {
-  it('print.css existe e cobre o essencial', () => {
+  it('print.css soma a folha do sistema com as marcas do site', () => {
     const css = fs.readFileSync(path.join(ROOT, 'src/styles/print.css'), 'utf-8');
+    // A folha geral (@page, branco de papel, URL por extenso) vem do pacote.
+    expect(css).toContain('@import "@fgscaglioni/design/css/print"');
     expect(css).toContain('@media print');
-    expect(css).toContain('@page');
     expect(css).toContain('data-site-header');
     expect(css).toContain('break-inside');
   });

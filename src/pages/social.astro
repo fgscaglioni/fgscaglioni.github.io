@@ -19,7 +19,7 @@ import { socialLinks, academicLinks } from "../data/siteData";
       <div class="grid md:grid-cols-2 gap-8">
         <div>
           <SectionHeader title="Redes Sociais" />
-          <div class="divide-y divide-rule">
+          <div class="divide-y divide-line">
             {socialLinks.map((link) => (
               <a
                 href={link.url}
@@ -27,10 +27,10 @@ import { socialLinks, academicLinks } from "../data/siteData";
                 rel="noopener noreferrer"
                 class="group flex items-center gap-4 py-3 transition-colors duration-150"
               >
-                <div class="w-10 h-10 rounded-none border border-rule bg-paper-3 group-hover:bg-rule flex items-center justify-center flex-shrink-0 transition-colors">
-                  <Icon name={link.icon} class="text-ink-2" size={20} />
+                <div class="w-10 h-10 rounded-none border border-line bg-sunken group-hover:bg-line flex items-center justify-center flex-shrink-0 transition-colors">
+                  <Icon name={link.icon} class="text-text-2" size={20} />
                 </div>
-                <span class="text-ink-2 font-bold uppercase tracking-wider text-xs group-hover:text-ink transition-colors">
+                <span class="text-text-2 font-bold uppercase tracking-wider text-xs group-hover:text-text transition-colors">
                   {link.name}
                 </span>
               </a>
@@ -40,7 +40,7 @@ import { socialLinks, academicLinks } from "../data/siteData";
 
         <div>
           <SectionHeader title="Redes Acadêmicas" />
-          <div class="divide-y divide-rule">
+          <div class="divide-y divide-line">
             {academicLinks.map((link) => (
               <a
                 href={link.url}
@@ -48,14 +48,14 @@ import { socialLinks, academicLinks } from "../data/siteData";
                 rel="noopener noreferrer"
                 class="group flex items-center gap-4 py-3 transition-colors duration-200"
               >
-                <div class="w-8 h-8 rounded-none border border-rule bg-paper-3 group-hover:bg-rule flex items-center justify-center flex-shrink-0 transition-colors">
-                  <Icon name={link.icon} class="text-ink-2" size={16} />
+                <div class="w-8 h-8 rounded-none border border-line bg-sunken group-hover:bg-line flex items-center justify-center flex-shrink-0 transition-colors">
+                  <Icon name={link.icon} class="text-text-2" size={16} />
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="text-ink-2 font-bold uppercase tracking-wider text-xs group-hover:text-ink transition-colors">
+                  <div class="text-text-2 font-bold uppercase tracking-wider text-xs group-hover:text-text transition-colors">
                     {link.name}
                   </div>
-                  <div class="text-ink-2 font-light text-[11px] truncate mt-1">
+                  <div class="text-text-2 font-light text-[11px] truncate mt-1">
                     {link.desc}
                   </div>
                 </div>

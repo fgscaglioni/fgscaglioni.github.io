@@ -6,39 +6,38 @@ import IconButton from "../components/IconButton.astro";
 const currentPath = Astro.url.pathname;
 ---
 
-<header data-site-header class="sticky top-0 z-50 w-full border-b border-rule bg-paper">
-  <div class="mx-auto px-4 sm:px-6 py-3 flex items-center justify-between" style="max-width: calc(var(--measure) + 4rem)">
-    <!-- Brand Logo (o p-1.5 com -m-1.5 amplia a área de toque sem mudar o visual) -->
-    <a href="/" class="flex items-center gap-2 group shrink-0 p-1.5 -m-1.5">
-      <div class="w-8 h-8 border border-rule flex items-center justify-center transition-colors duration-150 group-hover:bg-ink">
-        <span class="font-display text-base font-bold text-ink group-hover:text-paper">fg</span>
-      </div>
-      <span class="font-display text-lg text-ink group-hover:text-ink-2 transition-colors duration-150 hidden lg:inline">
-        fgscaglioni
-      </span>
+<!--
+  Barra superior do design system (layout.css): .appbar sticky, marca em
+  minúsculas (.appbar__brand) e menu .nav. O monograma "fg" saiu: o sistema usa
+  o símbolo "fg" só em favicon e app icon.
+-->
+<header data-site-header class="sticky top-0 z-50">
+  <div class="appbar">
+    <a href="/" class="appbar__brand">
+      <span class="wordmark">fgscaglioni</span>
     </a>
+    <span class="appbar__spacer"></span>
 
-    <!-- Desktop Navigation + Toggle -->
-    <nav id="desktop-nav" aria-label="Navegação principal" class="hidden lg:flex items-center gap-1">
-      {siteLinks.main.map((link) => (
-        <NavLink
-          href={link.href}
-          label={link.label}
-          currentPath={currentPath}
-          class="px-2 py-2 text-sm font-medium tracking-wide"
-        />
-      ))}
-      <IconButton id="theme-toggle" label="Alternar tema claro/escuro" class="ml-1">
-        <Icon name="moon" size={14} class="dark:hidden" />
-        <Icon name="sun" size={14} class="hidden dark:block" />
-      </IconButton>
-      <!-- Atalho de busca (T-05): porta visível ao acervo sem campo na home -->
-      <IconButton href="/blog/" label="Buscar artigos" class="ml-1">
-        <Icon name="magnifying-glass" size={14} />
-      </IconButton>
-    </nav>
+    <!-- Desktop: menu + ações -->
+    <div class="hidden lg:flex lg:items-center lg:gap-2">
+      <nav aria-label="Navegação principal" class="nav">
+        {siteLinks.main.map((link) => (
+          <NavLink href={link.href} label={link.label} currentPath={currentPath} />
+        ))}
+      </nav>
+      <div class="appbar__actions">
+        <IconButton id="theme-toggle" label="Alternar tema claro/escuro">
+          <Icon name="moon" size={14} class="dark:hidden" />
+          <Icon name="sun" size={14} class="hidden dark:block" />
+        </IconButton>
+        <!-- Atalho de busca (T-05): porta visível ao acervo sem campo na home -->
+        <IconButton href="/blog/" label="Buscar artigos">
+          <Icon name="magnifying-glass" size={14} />
+        </IconButton>
+      </div>
+    </div>
 
-    <!-- Mobile: Busca + Hamburger + Toggle -->
+    <!-- Mobile: busca + hamburger + toggle -->
     <div class="flex lg:hidden items-center gap-1">
       <IconButton href="/blog/" label="Buscar artigos">
         <Icon name="magnifying-glass" size={14} />
@@ -50,7 +49,7 @@ const currentPath = Astro.url.pathname;
       <button
         id="menu-toggle"
         type="button"
-        class="w-11 h-11 flex items-center justify-center text-ink-2 hover:text-ink hover:bg-paper-3 transition-colors duration-150"
+        class="btn btn--quiet btn--icon"
         aria-label="Abrir menu de navegação"
         aria-expanded="false"
         aria-controls="mobile-menu"
@@ -61,16 +60,11 @@ const currentPath = Astro.url.pathname;
     </div>
   </div>
 
-  <!-- Mobile Menu Dropdown -->
-  <nav id="mobile-menu" aria-label="Navegação mobile" class="lg:hidden hidden">
-    <div class="border-t border-rule px-4 py-3 flex flex-col gap-1">
+  <!-- Menu mobile -->
+  <nav id="mobile-menu" aria-label="Navegação mobile" class="hidden lg:hidden bg-surface border-b border-line">
+    <div class="nav nav--stack px-4 py-3">
       {siteLinks.main.map((link) => (
-        <NavLink
-          href={link.href}
-          label={link.label}
-          currentPath={currentPath}
-          class="px-3 py-3 text-sm font-medium tracking-wide"
-        />
+        <NavLink href={link.href} label={link.label} currentPath={currentPath} />
       ))}
     </div>
   </nav>
@@ -78,11 +72,9 @@ const currentPath = Astro.url.pathname;
 
 <script is:inline>
   (function () {
-    var html = document.documentElement;
-
+    // Tema: o js/theme.js do sistema já rodou no <head> e expôs window.FGTheme.
     function toggleTheme() {
-      html.classList.toggle("dark");
-      localStorage.setItem("theme", html.classList.contains("dark") ? "dark" : "light");
+      if (window.FGTheme) window.FGTheme.toggle();
     }
 
     function closeMenu() {

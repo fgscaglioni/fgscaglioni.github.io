@@ -15,17 +15,13 @@ const isActive = href === "/"
   : currentPath === href || currentPath.startsWith(href + "/");
 ---
 
+{/* .nav__link do layout.css: o estado ativo é o filete de acento no
+    aria-current="page". A classe não pinta cor nem filete por conta própria. */}
 <a
   href={href}
   data-astro-prefetch
   aria-current={isActive ? "page" : undefined}
-  class:list={[
-    "inline-flex items-center border-b-2 transition-colors duration-150",
-    isActive
-      ? "border-accent text-accent"
-      : "border-transparent text-ink-2 hover:text-ink",
-    className,
-  ]}
+  class:list={["nav__link", className]}
 >
   {label}
 </a>

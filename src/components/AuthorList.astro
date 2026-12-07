@@ -1,15 +1,33 @@
 ---
-import { highlightSelf } from '../utils/authors';
+import { isSelf } from "../utils/authors";
+import type { Author } from "../data/researchData";
 
 interface Props {
-  authors: string;
+  /** Lista de autores; quem tem `lattes` vira link do currículo. */
+  authors: Author[];
   class?: string;
 }
 
-const { authors, class: className = '' } = Astro.props;
+const { authors, class: className = "" } = Astro.props;
+const last = authors.length - 1;
 ---
 
-{/* O proprio nome sai marcado no acento: numa lista longa de coautores e a
-    informacao que o leitor procura primeiro, e o unico uso do acento que
-    carrega dado. */}
-<p class={`text-ink-2 text-xs mt-1 font-mono ${className}`} set:html={highlightSelf(authors)} />
+{/*
+  Separador em ordem de citação ("A, B, and C"), sem string concatenada: cada
+  nome é um nó, então só vira link quem tem ID do Lattes conferido. O próprio
+  autor sai marcado no acento — é a informação que ele procura primeiro.
+
+  Nome e marcação na mesma linha, sem quebra dentro do elemento: o Astro
+  preserva espaço em volta do texto e o separador saía como "S. ,".
+*/}
+<p class={`tok mt-1 ${className}`}>
+  {authors.map((author, i) => (
+    <>{i > 0 && (i === last ? ", and " : ", ")}{isSelf(author.name) ? (
+      <strong class="text-accent font-normal">{author.name}</strong>
+    ) : author.lattes ? (
+      <a href={`https://lattes.cnpq.br/${author.lattes}`} target="_blank" rel="noopener noreferrer" class="link-plain author-link">{author.name}</a>
+    ) : (
+      author.name
+    )}</>
+  ))}
+</p>

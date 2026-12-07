@@ -12,8 +12,10 @@ interface Props {
 const { allTags, posts, activeTag } = Astro.props;
 ---
 
-<section class="section">
+{/* Busca + filtros são controles da lista, não uma seção: sem fio e sem
+    respiro de 84 px no meio da página. */}
+<div class="pb-4">
   <SearchBar />
 
   <TagFilter {allTags} {posts} {activeTag} />
-</section>
+</div>
