@@ -6,6 +6,7 @@ import PageHeader from "../components/PageHeader.astro";
 import { projects } from "../data/portfolioData";
 import BulletItem from "../components/BulletItem.astro";
 import TagPill from "../components/TagPill.astro";
+import ScreenshotCarousel from "../components/ScreenshotCarousel.astro";
 
 
 ---
@@ -19,7 +20,7 @@ import TagPill from "../components/TagPill.astro";
     <!-- Page Header -->
     <PageHeader kicker="Projetos" title="Portfólio" subtitle="Projetos de Software, mobile e soluções Web em produção" />
 
-    <p class="text-ink-2 text-xs mb-8 ml-1 italic">
+    <p class="text-text-2 text-xs mb-8 ml-1 italic">
       Alguns projetos corporativos sob acordos de confidencialidade (NDA) foram omitidos.
     </p>
 
@@ -29,21 +30,21 @@ import TagPill from "../components/TagPill.astro";
         projects.map((project) => (
           <section class="section">
             <!-- Header Bar -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-rule">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
               <div>
                 <div class="flex items-center gap-3 mb-1">
                   <TagPill tag={project.year} />
-                  <span class="text-ink-2 text-xs uppercase tracking-wider">
+                  <span class="text-text-2 text-xs uppercase tracking-wider">
                     {project.client}
                   </span>
                 </div>
-                <h2 class="text-2xl font-display text-ink">
+                <h2 class="text-2xl font-display text-text">
                   {project.url ? (
                     <a
                       href={project.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="hover:text-ink-2 transition-colors"
+                      class="hover:text-text-2 transition-colors"
                     >
                       {project.name}
                     </a>
@@ -54,7 +55,7 @@ import TagPill from "../components/TagPill.astro";
               </div>
               <div class="flex flex-wrap gap-1.5 sm:justify-end">
                 {project.stack.map((tech) => (
-                  <span class="px-2 py-0.5 rounded-none border border-rule bg-paper-3 text-ink-2 text-[11px] uppercase font-bold tracking-wider">
+                  <span class="tag">
                     {tech}
                   </span>
                 ))}
@@ -63,7 +64,7 @@ import TagPill from "../components/TagPill.astro";
 
             <!-- Content -->
             <div class="pt-5">
-              <p class="text-ink-2 text-sm leading-relaxed mb-5 border-l-2 border-rule-strong pl-4">
+              <p class="text-text-2 text-sm leading-relaxed mb-5 border-l-2 border-line-strong pl-4">
                 {project.summary}
               </p>
               <ul class="space-y-2.5 mb-6">
@@ -72,16 +73,26 @@ import TagPill from "../components/TagPill.astro";
                 ))}
               </ul>
 
-              {project.name === "My Safe Back" && (
-                <div class="mb-6 pt-2">
-                  <a
-                    href="https://doi.org/10.1016/j.bjpt.2025.101232"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-2 py-1 text-xs font-bold uppercase tracking-wider text-ink-2 hover:text-ink transition-colors"
-                  >
-                    <Icon name="file-text" class="text-ink-3 inline" /> Acessar Artigo Publicado (BJPT)
-                  </a>
+              {project.images && project.images.length > 0 && (
+                <ScreenshotCarousel
+                  images={project.images}
+                  label={`Capturas do projeto ${project.name}`}
+                />
+              )}
+
+              {project.links && project.links.length > 0 && (
+                <div class="flex flex-wrap gap-2 mb-6">
+                  {project.links.map((link) => (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn--ghost"
+                    >
+                      <Icon name={link.icon || "external-link"} class="text-text-3 inline" />{" "}
+                      {link.label}
+                    </a>
+                  ))}
                 </div>
               )}
 
