@@ -1,77 +1,31 @@
 # AGENTS.md — fgscaglioni.dev.br
 
-## Visão geral
+Regras para trabalhar neste repositório. Narrativa do projeto em `README.md`; detalhe por assunto em
+`agent_docs/`, lido só quando a tarefa pede.
 
-Site pessoal de Fabrício Scaglioni: portfólio, blog e notas de pesquisa. Astro 7 em modo
-estático, Tailwind 4, Svelte 5 nos componentes interativos, Vitest nos testes, publicação no
-GitHub Pages em https://fgscaglioni.dev.br.
+## Antes de começar
 
-- `src/pages/` — rotas, uma por arquivo; `blog/[slug].astro` e `blog/tag/[tag].astro` são dinâmicas.
-- `src/content/blog/` — posts em Markdown; o frontmatter é validado por `src/content.config.ts`.
-- `src/data/*.ts` — conteúdo de portfólio, pesquisa, experiência, downloads e changelog. O site é data-driven: mudar conteúdo é editar TypeScript, não HTML.
-- `src/layouts/BaseLayout.astro` — head, canonical, JSON-LD e og/twitter de todas as páginas.
-- `public/` — servido na raiz: `fonts/`, `logos/`, `og/`, `papers/`, `robots.txt`, `CNAME`.
-- `scripts/generate-og.mjs` — gera os cards Open Graph.
-- `tests/` — Vitest sobre `dist/` e sobre o frontmatter dos posts.
-- `dist/` e `.astro/` são saída de build, não versionados: nunca editar.
-- `README.md` — narrativa para humanos. `agent_docs/` — detalhe lido sob demanda.
+- `pnpm` é o gerenciador (npm e yarn não). Portão: `pnpm build && pnpm test` saem 0; o teste lê
+  `dist/`, então rode `build` antes de testar depois de mexer em `src/`.
+- Toda atualização do site entra no changelog na mesma alteração, no topo de
+  `src/data/changelogData.ts`.
+- Push para `main` é deploy: nunca merge nem PR para `main` sem ordem explícita.
+- Cor e tamanho de fonte vêm de `@fgscaglioni/design`; hex e `font-size` literal não entram em
+  componente — valor novo vai para o pacote, não para a página.
+- O CSS do sistema é unlayered: utilitário do Tailwind não vence a classe do sistema na mesma
+  propriedade. Para fugir de um componente, escreva regra no CSS do site.
+- Texto visível em português; nome de arquivo, tipo, função e comentário em inglês.
 
-## Git: commit livre, merge na main sob ordem
+## Como se constrói
 
-- Editar, criar e apagar arquivos do repositório é livre e é o esperado para concluir a tarefa.
-- `git add`, `git commit` e `git push` para branch de trabalho acontecem quando o trabalho estiver verificado, por iniciativa do agente.
-- **Push para `main` é deploy**: `.github/workflows/deploy.yml` publica no push para `main`/`master`. Nunca merge na `main` nem PR para `main` sem ordem explícita.
-- Não reescrever histórico publicado: nada de `--amend`, `rebase`, `reset` sobre commits existentes ou `push --force`.
-- Commit é específico: não incluir mudanças que não foram pedidas.
-- Se um commit ou push saiu por engano, avisar o autor e aguardar decisão; não corrigir o histórico por conta própria.
-- Mensagem de commit no padrão do histórico: prefixo `feat:` / `fix:` / `refactor:`, texto em inglês.
-
-## Build, teste e verificação
-
-```bash
-pnpm install     # pnpm é o gerenciador (pnpm-lock.yaml); não usar npm/yarn
-pnpm dev         # servidor de desenvolvimento em http://localhost:4321
-pnpm build       # build de produção em dist/
-pnpm test        # Vitest (lê dist/ e o frontmatter)
-pnpm og          # regenera public/og/*.png a partir do frontmatter
-```
-
-Portão antes de dar a tarefa por concluída, na raiz do repositório:
-
-```bash
-pnpm build && pnpm test      # os dois precisam sair 0, sem erro no build
-```
-
-`pnpm test` lê `dist/`: se mexeu em `src/`, rode `pnpm build` antes. Para conferir metadados de
-uma página sem abrir o navegador:
-
-```bash
-grep -o '<link rel="canonical" href="[^"]*"' dist/<pagina>/index.html
-```
-
-## Convenções
-
-- Toda página passa `title` e `description` para o `BaseLayout`; canonical, `og:url`, `twitter:url` e JSON-LD são derivados dele. Não declarar esses metadados manualmente na página.
-- Texto visível em português; nomes de arquivos, componentes, funções, tipos e comentários em inglês.
-- Título de página até ~60 caracteres, descrição até ~160: nada falha no build, mas o excesso é truncado no resultado de busca.
-- Link de tag sempre por `slugifyTag()` (`src/utils/tags.ts`): a URL é o slug, nunca o rótulo com espaço ou acento.
-- Asset novo vai para `public/` (servido na raiz) ou `src/assets/` (processado pelo Astro). Não hotlinkar CDN de terceiro: fontes, avatar e logos são locais por decisão.
-
-### Changelog
-
-- **Toda atualização do site entra no changelog, na mesma alteração.** Acrescente a entrada no **topo** de `src/data/changelogData.ts` (`date` em `DD/MM/AAAA`, `version`, `title`, `description`, `changes[]`) e suba a versão no padrão `vX.Y.Z` do histórico: o array é renderizado na ordem em que está, então a entrada nova vai primeiro.
-- Nada falha se isso for esquecido no build: `pnpm build` não cobre o changelog. Quem cobre é `tests/changelog.test.ts`, que valida formato, ordem e a presença da entrada quando há alteração de site não commitada. Escape consciente para quando as duas coisas não andarem juntas: `SKIP_CHANGELOG_GATE=1 pnpm test`. Formato e exemplo em `agent_docs/conteudo-e-metadados.md`.
-
-## Pitfalls e proibições
-
-- **Nunca** commitar `dist/` ou `.astro/` (já estão no `.gitignore`).
-- **Nunca** linkar `/public/...`: em Astro o `public/` é a raiz do site (`/papers/x.pdf`).
-- **Nunca** usar entidade HTML em prop de componente (`title="A &amp; B"`): o Astro não decodifica atributo estático e a página renderiza `A &amp; B` literal. Escrever `&`.
-- Post novo, renomeado ou com título/tags alterados exige `pnpm og` **antes** do build: o `og:image` de cada post aponta para `/og/<slug>.png`, e sem o arquivo o card responde 404.
-- Post que não deve aparecer na busca leva `noindex: true` no frontmatter. `draft: true` é outra coisa: tira o post do site inteiro.
-- Não criar tag nova por variação de grafia (`educação` + `educacao`): gera duas páginas para o mesmo assunto. Use o rótulo já existente.
-- Não corrigir nada no HTML de `dist/`: a correção é na fonte, e o build é descartável.
-
-## Detalhe sob demanda
-
-- `agent_docs/conteudo-e-metadados.md` — contrato do frontmatter, regras de tag/canonical/OG/sitemap e quais testes guardam cada regra.
+- Toda página passa `title` e `description` ao `BaseLayout`; canonical, OG e JSON-LD saem dele, não
+  da página.
+- Post novo, renomeado ou com título ou tags alterados exige `pnpm og` antes do build.
+- Asset novo é local: `public/` (servido na raiz) ou `src/assets/` (processado pelo Astro). CDN de
+  terceiro não.
+- Nunca escrever `/public/...` em URL — em Astro o `public/` é a raiz do site — e nunca usar
+  entidade HTML em prop de componente (`title="A &amp; B"` renderiza literal, porque atributo
+  estático não é decodificado). Escreva `&`.
+- Commit com prefixo `feat:` / `fix:` / `refactor:` em inglês, específico. Não reescrever histórico
+  publicado (`--amend`, `rebase`, `push --force`) e nunca commitar `dist/` ou `.astro/`.
+- Nada se corrige no HTML de `dist/`: a correção é na fonte, e o build é descartável.

@@ -32,6 +32,7 @@ Arquivo começando com `_` é ignorado pelo loader.
 
 - `slugifyTag` (`src/utils/tags.ts`) normaliza NFD, remove acentos, minúsculas, troca o resto por `-`: `"Boas práticas"` → `boas-praticas`.
 - `tagSlugMap` resolve slug → rótulo legível; o primeiro rótulo encontrado vence, então duas grafias do mesmo slug caem na mesma página.
+- Não criar tag nova por variação de grafia (`educação` + `educacao`): gera dois rótulos para o mesmo assunto. Use o rótulo que já existe.
 - `sortTagsByFrequency` ordena o filtro por número de posts.
 
 ## Changelog
