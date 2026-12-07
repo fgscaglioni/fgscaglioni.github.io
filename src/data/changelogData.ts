@@ -8,6 +8,90 @@ export interface ChangeLogEntry {
 
 export const changelogData: ChangeLogEntry[] = [
   {
+    date: "07/12/2026",
+    version: "v2.16.1",
+    title: "Tema preservado ao trocar de página",
+    description: "O tema escolhido deixava de valer assim que a navegação acontecia pelo menu; agora ele acompanha a troca de página.",
+    changes: [
+      "Guardar `data-theme` e `data-accent` em `astro:before-swap` e reaplicar em `astro:after-swap`: o ClientRouter substitui os atributos de `<html>` pelos da página nova, que é estática e não conhece a preferência salva.",
+      "Vale para clique no menu, para o botão voltar e para a troca de tema feita depois de navegar.",
+    ],
+  },
+  {
+    date: "07/12/2026",
+    version: "v2.16.0",
+    title: "S.O.S. Mental no portfólio e capturas em carrossel",
+    description: "O portfólio ganhou o projeto S.O.S. Mental, as capturas passaram a rolar em carrossel com zoom e o Teleprompter aponta para o sistema publicado.",
+    changes: [
+      "Projeto S.O.S. Mental (2025) na lista: protótipo do CrIE/UFPel para saúde mental de agentes de segurança, finalista do hackathon do MJSP, com link para o release da UFPel.",
+      "Capturas em carrossel de rolagem nativa (scroll-snap): setas, contador e teclado; sem biblioteca de carrossel para três imagens.",
+      "Clique na captura abre a imagem ampliada em diálogo; segundo clique mostra no tamanho real, com rolagem.",
+      "Teleprompter agora tem URL pública: o nome do projeto virou link para teleprompter.fgscaglioni.dev.br.",
+      "Links externos do projeto viraram dado (`links` no tipo Project) no lugar do bloco fixo do My Safe Back — o que o projeto tiver de artigo, release ou repositório aparece igual em qualquer entrada.",
+    ],
+  },
+  {
+    date: "07/12/2026",
+    version: "v2.15.0",
+    title: "Telas do Teleprompter no portfólio",
+    description: "A entrada do Teleprompter passou a mostrar o sistema em uso, com três capturas do estúdio, do palco e da exportação.",
+    changes: [
+      "Capturas do Teleprompter em tema claro, WebP a 1600 px em public/images/portfolio, cada uma com texto alternativo e legenda.",
+      "Campo opcional `images` no tipo Project: o projeto que tem captura renderiza a galeria, o que não tem continua igual.",
+      "Galeria em duas colunas, com a primeira captura ocupando a largura toda e clique abrindo a imagem em tamanho cheio.",
+    ],
+  },
+  {
+    date: "07/12/2026",
+    version: "v2.14.0",
+    title: "Home sem stack fixo",
+    description: "A home deixou de listar uma stack fixa: as habilidades descrevem o que entrego e com que critério a tecnologia é escolhida.",
+    changes: [
+      "Seção Stack removida da home: com IA no fluxo, a tecnologia é escolha por problema, não um conjunto fechado de ferramentas.",
+      "Habilidades reescritas em três eixos de entrega: arquitetura pronta para produção, condução de ponta a ponta com a tecnologia que o caso exige e pesquisa em ML/IA com resultado publicado.",
+      "Removidos o componente StackList e o array my_stack, que ficaram sem consumidor.",
+    ],
+  },
+  {
+    date: "07/12/2026",
+    version: "v2.12.2",
+    title: "Coautores com Lattes, cabeçalho do journal e texto do Teleprompter",
+    description: "A página de pesquisa passa a linkar o Currículo Lattes de cada coautor, a página do journal ganha o rótulo acima do título como as demais, e o texto do Teleprompter perde o que não era para publicar.",
+    changes: [
+      "Autores das publicações passaram de string para lista de { name, lattes }: o nome com ID conferido vira link do Currículo Lattes, o próprio autor continua marcado no acento e quem não tem ID confirmado fica como texto.",
+      "Páginas do journal (lista e tag) usam o PageHeader, com o rótulo Journal acima do título.",
+      "Teleprompter: a stack correta é Cloudflare Workers (não Firebase Hosting); saíram o CTA de doação via Ko-fi e a linha de Analytics GA4.",
+      "Novo teste garante que o ID do Lattes é só dígitos e que o próprio autor aparece em toda publicação.",
+    ],
+  },
+  {
+    date: "07/12/2026",
+    version: "v2.12.1",
+    title: "Design system 2.9.0 e menos contorno no CSS do site",
+    description: "O site passa a consumir o design system 2.9.0, que corrige o ritmo do texto de leitura, a hierarquia dos subtítulos, a impressão a partir do tema escuro e o link de conteúdo. Com isso, três contornos locais saíram do CSS do site.",
+    changes: [
+      "Design system 2.9.0: ritmo do .prose corrigido (parágrafo, lista e código não colam mais no bloco anterior), h3 da leitura em 24 px e h4 em 18 px, impressão remapeando os tokens para as cores de sistema e .link-plain no lugar do link azul em título e nome de tecnologia.",
+      "Saíram do global.css o remapeamento de tokens da impressão, o espaçamento manual do .prose e a classe .link-plain: os três agora vêm do pacote.",
+      "A folha impressa não esconde mais o cabeçalho do artigo: o pacote esconde só a casca de fora (body > header, body > nav, body > footer).",
+    ],
+  },
+  {
+    date: "07/12/2026",
+    version: "v2.12.0",
+    title: "Site migrado para o design system",
+    description: "O site deixou de ter paleta e componentes próprios: passa a consumir o pacote @fgscaglioni/design por tag do git, com tokens, tipografia, prose e casca de página vindos de lá.",
+    changes: [
+      "Dependência nova: @fgscaglioni/design (tag v2.8.1), importado por CSS (design, layout, tailwind, print) e pelo js/theme.js carregado de forma síncrona no head.",
+      "Paleta local removida: src/styles/tokens.css saiu, e as classes passaram a usar os tokens do sistema (bg-bg, text-text-2, border-line, bg-surface, bg-sunken).",
+      "Tipografia trocada para as fontes do sistema, self-hosted: Inter (400–600) e Inter Tight (600); Instrument Serif e Manrope deixaram public/fonts.",
+      "Barra, menu e rodapé usam .appbar, .nav e .site-footer do layout de página; o monograma \"fg\" saiu da navbar e a marca é a palavra fgscaglioni.",
+      "Componentes reinventados passaram a usar o sistema: TagPill virou .tag, ExternalButton virou .btn--ghost, os ícones da barra viraram .btn--quiet e a busca virou .input-group.",
+      "Tema passa a ser data-theme no <html>, com as chaves fgscaglioni-theme e fgscaglioni-accent do sistema; o acento agora é tinta.",
+      "O @tailwindcss/typography saiu: a tipografia de leitura é o .prose do sistema.",
+      "Auditoria de paleta (check-tokens) e os cards Open Graph passam a ler os tokens do pacote.",
+    ],
+  },
+  {
     date: "27/11/2026",
     version: "v2.11.0",
     title: "Teleprompter entra no portfólio",
