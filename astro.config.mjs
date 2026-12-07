@@ -52,6 +52,21 @@ export default defineConfig({
     },
   },
   integrations: [
+    {
+      name: "rotas-ocultas",
+      hooks: {
+        /**
+         * Páginas pessoais em andamento, que não entram no site publicado: as
+         * rotas só existem em `astro dev` ou quando SHOW_HIDDEN=1 vai junto do
+         * build. Sem isso, nada em src/pages-ocultas é compilado.
+         */
+        "astro:config:setup": ({ command, injectRoute }) => {
+          if (command !== "dev" && process.env.SHOW_HIDDEN !== "1") return;
+          injectRoute({ pattern: "/viagens", entrypoint: "./src/pages-ocultas/viagens.astro" });
+          injectRoute({ pattern: "/midia", entrypoint: "./src/pages-ocultas/midia.astro" });
+        },
+      },
+    },
     sitemap({
       filter: (page) => !page.includes('/blog/tag/'),
       serialize: (item) => {

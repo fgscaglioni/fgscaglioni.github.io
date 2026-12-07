@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import PageHeader from "../components/PageHeader.astro";
+import TravelMap from "../components/TravelMap.astro";
+import { travels, countriesVisited } from "../data/travelData";
+
+// Mais recente primeiro; o mapa não depende da ordem, a lista sim.
+const porAno = [...travels].sort((a, b) => b.year - a.year || a.place.localeCompare(b.place, "pt-BR"));
+
+const resumo =
+  travels.length === 0
+    ? "Nenhum lugar registrado ainda"
+    : `${travels.length} ${travels.length === 1 ? "lugar" : "lugares"} em ${
+        countriesVisited.length
+      } ${countriesVisited.length === 1 ? "país" : "países"}`;
+---
+
+<BaseLayout
+  title="Viagens | Fabrício Scaglioni"
+  description="Mapa dos lugares por onde passei: cada estrela é um lugar visitado, com o ano da viagem."
+>
+  <Navbar slot="header" />
+
+  <article class="pt-8 pb-16">
+    <PageHeader
+      kicker="Pessoal"
+      title="Viagens"
+      subtitle="Os lugares onde estive, marcados no mapa"
+    />
+
+    <section class="section">
+      <p class="lead mb-8">
+        Registro pessoal, sem roteiro de turismo: cada ponto no mapa é uma cidade
+        em que estive, e a lista abaixo diz quando. Esta página não está no site
+        publicado — existe só no ambiente local.
+      </p>
+
+      <p class="mono mt-4">{resumo}</p>
+
+      <TravelMap travels={travels} />
+
+      {porAno.length > 0 && (
+        <ul class="mt-8 flex flex-col gap-4">
+          {porAno.map((t) => (
+            <li class="border-t border-line pt-4">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="mono">{t.year}</span>
+                <span class="text-text">{t.place}</span>
+                <span class="text-text-3">· {t.country}</span>
+              </div>
+              {t.note && <p class="small mt-1">{t.note}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </article>
+</BaseLayout>
