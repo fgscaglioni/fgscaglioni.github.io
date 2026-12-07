@@ -52,6 +52,9 @@ describe('Rotas estáticas do blog', () => {
 
     for (const file of files) {
       const data = parseFrontmatter(fs.readFileSync(path.join(BLOG_DIR, file), 'utf-8'))?.data ?? {};
+      // Post em draft não é gerado, então tag que só existe nele também não tem
+      // página. Antes o teste cobrava a página e reprovava o draft.
+      if (String(data.draft ?? '').toLowerCase() === 'true') continue;
       const fileTags = Array.isArray(data.tags) ? data.tags : [];
       for (const t of fileTags) {
         if (typeof t === 'string' && t) tags.add(t);
