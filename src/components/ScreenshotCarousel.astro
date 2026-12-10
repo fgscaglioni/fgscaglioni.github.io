@@ -1,0 +1,345 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** Capturas na ordem de exibição. Cada uma precisa de alt descritivo. */
+  images: { src: string; alt: string; caption: string }[];
+  /** Rótulo do conjunto, lido pelo leitor de tela antes do primeiro slide. */
+  label?: string;
+}
+
+const { images, label = "Capturas do projeto" } = Astro.props;
+const total = images.length;
+---
+
+{/*
+  Carrossel por rolagem nativa: cada slide tem largura própria e o track usa
+  scroll-snap, então teclado, toque e trackpad funcionam sem JS. O script só
+  soma: contador, setas desabilitadas nas pontas e o diálogo de zoom.
+  Sem biblioteca de carrossel: 3 a 6 imagens não pagam o peso de uma.
+*/}
+<div
+  class="screens"
+  data-screens
+  role="group"
+  aria-roledescription="carrossel"
+  aria-label={label}
+>
+  <div class="screens__track" data-track tabindex="0" aria-live="polite">
+    {
+      images.map((img, i) => (
+        <figure class="screens__slide" data-slide>
+          <button
+            type="button"
+            class="screens__zoom"
+            data-zoom
+            data-index={i}
+            aria-label={`Ampliar: ${img.caption}`}
+          >
+            <img
+              src={img.src}
+              alt={img.alt}
+              width="1600"
+              height="1006"
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+            />
+            <span class="screens__lupa" aria-hidden="true">
+              <Icon name="magnifying-glass" class="inline" size={12} />
+            </span>
+          </button>
+          <figcaption class="small">{img.caption}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  {
+    total > 1 && (
+      <div class="screens__bar">
+        <button type="button" class="btn btn--quiet btn--icon" data-prev aria-label="Captura anterior">
+        <Icon name="arrow-left" size={12} />
+        </button>
+        <span class="mono" data-counter>
+          1/{total}
+        </span>
+        <button type="button" class="btn btn--quiet btn--icon" data-next aria-label="Próxima captura">
+          <Icon name="arrow-right" size={12} />
+        </button>
+      </div>
+    )
+  }
+</div>
+
+<dialog class="zoom" data-zoom-dialog aria-label="Captura ampliada">
+  <div class="zoom__bar">
+    <button type="button" class="btn btn--quiet btn--icon" data-zoom-prev aria-label="Captura anterior">
+      <Icon name="arrow-left" size={12} />
+    </button>
+    <span class="mono" data-zoom-caption></span>
+    <button type="button" class="btn btn--quiet btn--icon" data-zoom-next aria-label="Próxima captura">
+      <Icon name="arrow-right" size={12} />
+    </button>
+    <button type="button" class="btn btn--quiet btn--icon zoom__close" data-zoom-close aria-label="Fechar">
+      <Icon name="xmark" size={12} />
+    </button>
+  </div>
+  <div class="zoom__stage" data-zoom-stage>
+    <img alt="" data-zoom-img />
+  </div>
+</dialog>
+
+<style>
+  .screens {
+    margin-block: 1.5rem;
+  }
+
+  .screens__track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding-bottom: 0.25rem;
+    /* Sem barra visível: as setas e o contador já dizem onde está. A rolagem
+       por teclado, trackpad e toque continua igual. */
+    scrollbar-width: none;
+  }
+
+  .screens__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .screens__track:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  /* Um slide por vez na largura do container: o carrossel mostra uma captura
+     inteira em vez de cortar duas pela metade. */
+  .screens__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .screens__slide {
+      flex-basis: min(100%, 780px);
+    }
+  }
+
+  .screens__zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--line);
+    background: var(--sunken);
+    overflow: hidden;
+    cursor: zoom-in;
+    position: relative;
+  }
+
+  .screens__zoom img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .screens__lupa {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.25rem 0.4rem;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .screens__zoom:hover .screens__lupa,
+  .screens__zoom:focus-visible .screens__lupa {
+    opacity: 1;
+  }
+
+  .screens__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  /* Diálogo de zoom: fundo quase opaco para a captura ficar isolada. */
+  .zoom {
+    width: min(96vw, 1400px);
+    max-width: none;
+    max-height: 94vh;
+    /* O preflight do Tailwind zera a margem de todo elemento, inclusive a que
+       o navegador usa para centralizar <dialog>. Sem esta linha o painel abre
+       colado à esquerda. */
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .zoom::backdrop {
+    background: rgb(0 0 0 / 0.82);
+  }
+
+  .zoom__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Fechar vai para a ponta direita; setas e contador ficam juntos à esquerda,
+     como um grupo de navegação. */
+  .zoom__close {
+    margin-left: auto;
+  }
+
+  .zoom__stage {
+    overflow: auto;
+    max-height: calc(94vh - 3.25rem);
+    cursor: zoom-out;
+  }
+
+  .zoom__stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Segundo clique amplia para o tamanho real, com rolagem: é o "zoom" que
+     permite ler texto miúdo da captura sem abrir a imagem em outra aba. */
+  .zoom__stage[data-zoom-real] {
+    cursor: zoom-in;
+  }
+
+  .zoom__stage[data-zoom-real] img {
+    width: auto;
+    max-width: none;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-screens]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-track]")!;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>("[data-slide]"));
+    const counter = root.querySelector<HTMLElement>("[data-counter]");
+    const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
+    const next = root.querySelector<HTMLButtonElement>("[data-next]");
+    const dialog = root.nextElementSibling as HTMLDialogElement | null;
+    const zoomImg = dialog?.querySelector<HTMLImageElement>("[data-zoom-img]");
+    const zoomCaption = dialog?.querySelector<HTMLElement>("[data-zoom-caption]");
+    const zoomStage = dialog?.querySelector<HTMLElement>("[data-zoom-stage]");
+    const zoomPrev = dialog?.querySelector<HTMLButtonElement>("[data-zoom-prev]");
+    const zoomNext = dialog?.querySelector<HTMLButtonElement>("[data-zoom-next]");
+    /** Índice mostrado no diálogo; -1 quando fechado. */
+    let noDialogo = -1;
+
+    const atual = () => {
+      // O slide "atual" é o mais próximo do início do track: com snap por slide,
+      // medir a posição é mais estável do que contar um índice próprio.
+      const esquerda = track.scrollLeft;
+      let melhor = 0;
+      let menor = Infinity;
+      slides.forEach((slide, i) => {
+        const d = Math.abs(slide.offsetLeft - track.offsetLeft - esquerda);
+        if (d < menor) {
+          menor = d;
+          melhor = i;
+        }
+      });
+      return melhor;
+    };
+
+    const atualizar = () => {
+      const i = atual();
+      if (counter) counter.textContent = `${i + 1}/${slides.length}`;
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === slides.length - 1;
+    };
+
+    const irPara = (i: number) => {
+      const alvo = slides[Math.max(0, Math.min(slides.length - 1, i))];
+      track.scrollTo({ left: alvo.offsetLeft - track.offsetLeft, behavior: "smooth" });
+    };
+
+    prev?.addEventListener("click", () => irPara(atual() - 1));
+    next?.addEventListener("click", () => irPara(atual() + 1));
+    track.addEventListener("scroll", () => requestAnimationFrame(atualizar), { passive: true });
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        irPara(atual() + 1);
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        irPara(atual() - 1);
+      }
+    });
+
+    /** Mostra um slide no diálogo e leva o carrossel junto, para os dois não divergirem. */
+    const mostrarNoDialogo = (i: number) => {
+      const alvo = Math.max(0, Math.min(slides.length - 1, i));
+      const img = slides[alvo].querySelector("img")!;
+      if (!zoomImg) return;
+      noDialogo = alvo;
+      zoomImg.src = img.src;
+      zoomImg.alt = img.alt;
+      if (zoomCaption) zoomCaption.textContent = `${alvo + 1}/${slides.length}`;
+      if (zoomPrev) zoomPrev.disabled = alvo === 0;
+      if (zoomNext) zoomNext.disabled = alvo === slides.length - 1;
+      // Voltar ao enquadramento inteiro: quem apertou "próxima" não quer a
+      // ampliação real da captura anterior.
+      zoomStage?.removeAttribute("data-zoom-real");
+      irPara(alvo);
+    };
+
+    root.querySelectorAll<HTMLElement>("[data-zoom]").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        if (!dialog) return;
+        mostrarNoDialogo(Number(botao.dataset.index));
+        dialog.showModal();
+      });
+    });
+
+    zoomPrev?.addEventListener("click", () => mostrarNoDialogo(noDialogo - 1));
+    zoomNext?.addEventListener("click", () => mostrarNoDialogo(noDialogo + 1));
+
+    // Setas do teclado dentro do diálogo: o track está atrás do modal, então o
+    // handler dele não recebe o evento.
+    dialog?.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        mostrarNoDialogo(noDialogo + 1);
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        mostrarNoDialogo(noDialogo - 1);
+      }
+    });
+
+    dialog?.addEventListener("close", () => {
+      noDialogo = -1;
+    });
+
+    dialog?.querySelector("[data-zoom-close]")?.addEventListener("click", () => dialog.close());
+    dialog?.addEventListener("click", (e) => {
+      // Clique no fundo do diálogo (fora da imagem) fecha.
+      if (e.target === dialog) dialog.close();
+    });
+    zoomStage?.addEventListener("click", () => {
+      if (zoomStage.hasAttribute("data-zoom-real")) zoomStage.removeAttribute("data-zoom-real");
+      else zoomStage.setAttribute("data-zoom-real", "");
+    });
+
+    atualizar();
+  });
+</script>

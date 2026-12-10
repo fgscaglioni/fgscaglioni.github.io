@@ -27,8 +27,8 @@ Uma dependência que não está instalada não apodrece. O site tem, no máximo,
 3. Todo gráfico tem `<figcaption>` com o que está sendo mostrado, e `<details>` com a
    tabela de dados.
 4. O `<svg>` recebe `role="img"` e um `<title>` com o resumo em uma frase.
-5. Eixos em `--ink-3`, grade em `--rule`, séries em `--series-1..4`. Não existe utility de
-   série no Tailwind: quem desenha aplica `style="stroke: var(--series-1)"` (ou `fill:`) no
+5. Eixos em `--text-3`, grade em `--line`, séries em `--series-1..4` (tokens do
+   `@fgscaglioni/design`). Quem desenha aplica `style="stroke: var(--series-1)"` (ou `fill:`) no
    próprio SVG. O `DataFigure` não fixa cor de série — ele recebe o SVG pronto.
 6. Nada de animação de entrada.
 

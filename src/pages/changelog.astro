@@ -16,32 +16,32 @@ import BulletItem from "../components/BulletItem.astro";
     <PageHeader kicker="Histórico" title="Changelog" subtitle="Histórico de modificações e evolução do site" />
 
     <!-- Timeline of Changes -->
-    <div class="relative pl-6 sm:pl-8 border-l border-rule">
+    <div class="relative pl-6 sm:pl-8 border-l border-line">
       {
         changelogData.map((item, i) => (
-          <section class:list={["section", i === 0 && "section-first"]}>
+          <section class:list={["pt-10 border-t border-line", i === 0 && "pt-0 border-t-0"]}>
             <div class="relative">
               <!-- Position marker -->
-              <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 border-2 border-ink bg-paper flex items-center justify-center">
-                <span class="w-1.5 h-1.5 bg-ink" />
+              <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 border-2 border-text bg-bg flex items-center justify-center">
+                <span class="w-1.5 h-1.5 bg-text" />
               </div>
 
               <!-- Entry Content -->
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-3 border-b border-rule">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-3 border-b border-line">
                 <div>
-                  <span class="font-mono text-[11px] px-2 py-0.5 rounded-none border border-rule bg-paper-3 text-ink-2 font-bold uppercase tracking-wider">
+                  <span class="tag">
                     {item.version}
                   </span>
-                  <h2 class="text-xl font-display text-ink mt-1.5">
+                  <h2 class="text-xl font-display text-text mt-1.5">
                     {item.title}
                   </h2>
                 </div>
-                <time class="text-ink-2 text-[11px] font-mono uppercase tracking-wider whitespace-nowrap">
+                <time class="mono whitespace-nowrap">
                   {item.date}
                 </time>
               </div>
 
-              <p class="text-ink-2 text-xs sm:text-sm mb-4 leading-relaxed font-light">
+              <p class="text-text-2 text-xs sm:text-sm mb-4 leading-relaxed font-light">
                 {item.description}
               </p>
 

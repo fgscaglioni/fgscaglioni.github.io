@@ -1,0 +1,222 @@
+---
+import "leaflet/dist/leaflet.css";
+import { mapTiles, type Travel } from "../data/travelData";
+
+interface Props {
+  travels: Travel[];
+}
+
+const { travels } = Astro.props;
+
+/*
+  Mapa de verdade, com tiles: Leaflet + OpenStreetMap. O Leaflet não tem chave
+  de API, não amarra provedor e pesa ~40 KB — trocar o servidor de tiles é
+  mudar `mapTiles` em travelData.ts. Google Maps exigiria chave, faturamento e
+  um SDK próprio: opção pior para uma página pessoal.
+
+  O marcador é circleMarker (SVG), não o ícone padrão do Leaflet: o PNG do
+  pacote é referenciado por caminho relativo e quebra em build com bundler.
+*/
+const pontos = travels.map((t) => ({
+  place: t.place,
+  country: t.country,
+  year: t.year,
+  note: t.note ?? "",
+  lat: t.lat,
+  lon: t.lon,
+}));
+---
+
+<div
+  class="world"
+  data-map
+  data-points={JSON.stringify(pontos)}
+  data-tile-url={mapTiles.url}
+  data-tile-attribution={mapTiles.attribution}
+  role="application"
+  aria-label="Mapa com os lugares visitados"
+>
+</div>
+
+<p class="mono mt-3">
+  Tiles do OpenStreetMap; a lista abaixo tem os mesmos lugares.
+</p>
+
+<style>
+  .world {
+    height: clamp(320px, 56vh, 520px);
+    margin-block: 1rem 0;
+    border: 1px solid var(--line);
+    /* Fundo próprio: enquanto os tiles não chegam (ou se forem bloqueados) a
+       caixa não fica branca no tema escuro. */
+    background: var(--sunken);
+    z-index: 0;
+  }
+
+  .world :global(.leaflet-container) {
+    background: var(--sunken);
+    font: inherit;
+  }
+
+  /* Tile do OSM é claro por natureza. No tema escuro ele é atenuado em vez de
+     invertido: inversão deixa rótulo ilegível e a água verde-limão. */
+  :global([data-theme="dark"]) .world :global(.leaflet-tile) {
+    filter: brightness(0.72) contrast(1.05) saturate(0.75);
+  }
+
+  /* Controles com a cara do site, sem herdar o azul e o raio do Leaflet. */
+  .world :global(.leaflet-control-zoom a) {
+    background: var(--bg);
+    color: var(--text);
+    border-color: var(--line);
+  }
+
+  .world :global(.leaflet-control-zoom a:hover) {
+    background: var(--sunken);
+  }
+
+  .world :global(.leaflet-control-attribution) {
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    color: var(--text-2);
+    font-size: var(--fs-2xs);
+  }
+
+  .world :global(.leaflet-control-attribution a) {
+    color: var(--accent);
+  }
+
+  .world :global(.leaflet-popup-content-wrapper),
+  .world :global(.leaflet-popup-tip) {
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 0;
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .world :global(.leaflet-popup-content) {
+    margin: 0.6rem 0.8rem;
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+  }
+
+  .world :global(.world__popup-year) {
+    display: block;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--fs-mono);
+    color: var(--text-2);
+  }
+
+  .world :global(.world__popup-note) {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--text-2);
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+  }
+</style>
+
+<script>
+  import L from "leaflet";
+
+  document.querySelectorAll<HTMLElement>("[data-map]").forEach((el) => {
+    let pontos: { place: string; country: string; year: number; note: string; lat: number; lon: number }[] = [];
+    try {
+      pontos = JSON.parse(el.dataset.points || "[]");
+    } catch {
+      pontos = [];
+    }
+
+    const mapa = L.map(el, {
+      // Sem rolagem presa: a página passa por cima do mapa sem zoom acidental.
+      // Com Ctrl pressionado a rolagem entra no mapa (ver listener abaixo).
+      scrollWheelZoom: false,
+      worldCopyJump: true,
+    });
+
+    /*
+      Zoom por roda só com Ctrl, o mesmo contrato que mapas embutidos usam em
+      página longa. Sem Ctrl a roda rola a página; com Ctrl ela amplia o mapa.
+      O estado é ligado no keydown e desligado no keyup, no blur e ao trocar de
+      aba — senão segurar Ctrl, sair do mapa e soltar fora deixava o zoom preso.
+    */
+    const comCtrl = (ligar: boolean) => {
+      if (ligar) mapa.scrollWheelZoom.enable();
+      else mapa.scrollWheelZoom.disable();
+    };
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Control") comCtrl(true);
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "Control") comCtrl(false);
+    });
+    window.addEventListener("blur", () => comCtrl(false));
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) comCtrl(false);
+    });
+
+    L.tileLayer(el.dataset.tileUrl!, {
+      attribution: el.dataset.tileAttribution!,
+      maxZoom: 18,
+    }).addTo(mapa);
+
+    if (pontos.length === 0) {
+      mapa.setView([-15, -50], 3);
+      return;
+    }
+
+    const accent =
+      getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#1B44D6";
+
+    const marcadores = pontos.map((p) => {
+      const m = L.circleMarker([p.lat, p.lon], {
+        radius: 7,
+        // Contorno lido do token de fundo: o marcador é recortado pelo token,
+        // não por um branco fixo, e funciona nos dois temas.
+        color: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fff",
+        weight: 2,
+        fillColor: accent,
+        fillOpacity: 1,
+      }).addTo(mapa);
+
+      const div = document.createElement("div");
+      const ano = document.createElement("span");
+      ano.className = "world__popup-year";
+      ano.textContent = String(p.year);
+      const nome = document.createElement("strong");
+      nome.textContent = `${p.place}, ${p.country}`;
+      div.append(ano, nome);
+      // A nota vem do mesmo registro da lista: o pop-up não guarda texto próprio,
+      // então o que está no mapa é sempre o que está em travelData.ts.
+      if (p.note) {
+        const nota = document.createElement("span");
+        nota.className = "world__popup-note";
+        nota.textContent = p.note;
+        div.append(nota);
+      }
+      m.bindPopup(div, { maxWidth: 260 });
+      return m;
+    });
+
+    // Enquadra todos os pontos com folga; um único ponto pede zoom fixo.
+    if (marcadores.length === 1) {
+      mapa.setView(marcadores[0].getLatLng(), 6);
+    } else {
+      mapa.fitBounds(L.featureGroup(marcadores).getBounds(), { padding: [28, 28] });
+    }
+
+    /*
+      O marcador guarda a cor resolvida no momento em que foi criado. Trocar de
+      tema depois deixa o mapa desenhado com a cor do tema anterior, então a
+      troca de atributo em <html> reescreve a cor de todos os marcadores.
+    */
+    new MutationObserver(() => {
+      const estilos = getComputedStyle(document.documentElement);
+      const fundo = estilos.getPropertyValue("--bg").trim();
+      const acento = estilos.getPropertyValue("--accent").trim();
+      marcadores.forEach((m) => m.setStyle({ color: fundo, fillColor: acento }));
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "data-accent"],
+    });
+  });
+</script>

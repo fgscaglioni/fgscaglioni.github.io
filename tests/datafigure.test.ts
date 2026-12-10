@@ -18,7 +18,7 @@ describe('DataFigure', () => {
 
   it('nao usa cor fora do sistema', () => {
     expect(content).not.toMatch(/series-\d.*#[0-9A-Fa-f]{6}/);
-    expect(content).toContain('border-rule');
+    expect(content).toContain('border-line');
   });
 
   it('a decisao esta documentada', () => {

@@ -1,5 +1,7 @@
 /**
- * Valida a paleta de src/styles/tokens.css.
+ * Valida a paleta do design system (@fgscaglioni/design/css/tokens.css).
+ * O site não tem mais paleta própria: os tokens chegam pelo pacote, e este
+ * script audita os de lá pelos PAPÉIS do site (paper/ink/rule), num mapa único.
  *
  * Fonte unica dos numeros: o teste (tests/tokens.test.ts) importa daqui, o CLI
  * (`node scripts/check-tokens.mjs`) imprime a tabela. Nenhum hex e duplicado.
@@ -79,7 +81,7 @@ export function deltaE(a, b) {
 /** Extrai os tokens de um bloco `selector { ... }` do CSS. */
 function parseBlock(css, selector) {
   const start = css.indexOf(selector + ' {');
-  if (start === -1) throw new Error(`Bloco "${selector}" nao encontrado em tokens.css`);
+  if (start === -1) throw new Error(`Bloco "${selector}" nao encontrado no tokens.css do design system`);
   const end = css.indexOf('}', start);
   const body = css.slice(start, end);
   const tokens = {};
@@ -89,9 +91,39 @@ function parseBlock(css, selector) {
   return tokens;
 }
 
-export function readTokens(file = path.join(ROOT, 'src/styles/tokens.css')) {
+const DS_TOKENS = path.join(ROOT, 'node_modules/@fgscaglioni/design/css/tokens.css');
+
+/** Papel do site -> token do sistema. A auditoria abaixo fala em papeis. */
+const ROLE_OF = {
+  paper: 'bg',
+  'paper-2': 'surface',
+  'paper-3': 'sunken',
+  rule: 'line',
+  'rule-strong': 'line-strong',
+  ink: 'text',
+  'ink-2': 'text-2',
+  'ink-3': 'text-3',
+  accent: 'accent',
+  'series-1': 'series-1',
+  'series-2': 'series-2',
+  'series-3': 'series-3',
+  'series-4': 'series-4',
+};
+
+function toRoles(tokens) {
+  const out = {};
+  for (const [role, ds] of Object.entries(ROLE_OF)) {
+    if (tokens[ds]) out[role] = tokens[ds];
+  }
+  return out;
+}
+
+export function readTokens(file = DS_TOKENS) {
   const css = readFileSync(file, 'utf-8');
-  return { light: parseBlock(css, ':root'), dark: parseBlock(css, '.dark') };
+  return {
+    light: toRoles(parseBlock(css, ':root')),
+    dark: toRoles(parseBlock(css, '[data-theme="dark"]')),
+  };
 }
 
 const TEXT = ['ink', 'ink-2', 'ink-3', 'accent'];

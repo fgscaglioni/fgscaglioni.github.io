@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { slugifyTag } from '../src/utils/tags';
+import { parseFrontmatter } from '../scripts/frontmatter.mjs';
 
 const BLOG_DIR = path.resolve(import.meta.dirname!, '../src/content/blog');
 const DIST_DIR = path.resolve(import.meta.dirname!, '../dist');
@@ -31,9 +32,8 @@ describe('Rotas estáticas do blog', () => {
     const missing: string[] = [];
 
     for (const file of files) {
-      const content = fs.readFileSync(path.join(BLOG_DIR, file), 'utf-8');
-      const isDraft = /^draft:\s*true$/m.test(content);
-      if (isDraft) continue;
+      const data = parseFrontmatter(fs.readFileSync(path.join(BLOG_DIR, file), 'utf-8'))?.data ?? {};
+      if (data.draft === 'true') continue;
 
       const slug = file.replace(/\.md$/, '');
       const htmlPath = path.join(DIST_DIR, 'blog', slug, 'index.html');
@@ -51,16 +51,13 @@ describe('Rotas estáticas do blog', () => {
     const tags = new Set<string>();
 
     for (const file of files) {
-      const content = fs.readFileSync(path.join(BLOG_DIR, file), 'utf-8');
-      const fm = content.match(/^---\n([\s\S]*?)\n---/);
-      if (!fm) continue;
-
-      const tagMatch = fm[1].match(/tags:\s*\[(.*)\]/);
-      if (tagMatch) {
-        for (const raw of tagMatch[1].split(',')) {
-          const t = raw.trim().replace(/["']/g, '');
-          if (t) tags.add(t);
-        }
+      const data = parseFrontmatter(fs.readFileSync(path.join(BLOG_DIR, file), 'utf-8'))?.data ?? {};
+      // Post em draft não é gerado, então tag que só existe nele também não tem
+      // página. Antes o teste cobrava a página e reprovava o draft.
+      if (String(data.draft ?? '').toLowerCase() === 'true') continue;
+      const fileTags = Array.isArray(data.tags) ? data.tags : [];
+      for (const t of fileTags) {
+        if (typeof t === 'string' && t) tags.add(t);
       }
     }
 
@@ -74,6 +71,12 @@ describe('Rotas estáticas do blog', () => {
     }
 
     expect(missing, `Páginas de tag não geradas:\n${missing.join('\n')}`).toEqual([]);
+  });
+
+  it('cabeçalho linka a busca e rodapé linka a privacidade', () => {
+    const html = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf-8');
+    expect(html).toContain('aria-label="Buscar artigos"');
+    expect(html).toContain('href="/privacidade/"');
   });
 
   it('URLs de tag não contêm espaço nem acento', () => {

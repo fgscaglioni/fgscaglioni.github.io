@@ -3,8 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import { publications, theses } from "../data/researchData";
 import PageHeader from "../components/PageHeader.astro";
+import SectionHeader from "../components/SectionHeader.astro";
 import BulletItem from "../components/BulletItem.astro";
 import AuthorList from "../components/AuthorList.astro";
+import TagPill from "../components/TagPill.astro";
 ---
 
 <BaseLayout
@@ -18,51 +20,43 @@ import AuthorList from "../components/AuthorList.astro";
 
     <!-- Research Lines -->
     <section class="section section-first">
-      <h2 class="text-h2 font-display text-ink">
-        Linhas de Investigação
-      </h2>
-      <p class="text-ink-2 text-sm leading-relaxed mb-4">
-        Atualmente conduzo pesquisas no <strong class="text-ink">Doutorado em Ciência da Computação (UFPel)</strong> focadas na intersecção entre <strong class="text-ink">Inteligência Artificial</strong> e <strong class="text-ink">Educação</strong>, abordando principalmente:
+      <SectionHeader title="Linhas de Investigação" />
+      <p class="text-text-2 text-sm leading-relaxed mb-4">
+        Atualmente conduzo pesquisas no <strong class="text-text">Doutorado em Ciência da Computação (UFPel)</strong> focadas na intersecção entre <strong class="text-text">Inteligência Artificial</strong> e <strong class="text-text">Educação</strong>, abordando principalmente:
       </p>
       <ul class="space-y-3">
-        <BulletItem><strong class="text-ink">Modelagem do Estudante com IA:</strong> Predição de desempenho, evasão e gargalos de aprendizado usando representações latentes.</BulletItem>
-        <BulletItem><strong class="text-ink">Sistemas de Recomendação Educacionais:</strong> Adaptação dinâmica de caminhos de estudo orientados por Large Language Models (LLMs) e SLMs locais.</BulletItem>
+        <BulletItem><strong class="text-text">Modelagem do Estudante com IA:</strong> Predição de desempenho, evasão e gargalos de aprendizado usando representações latentes.</BulletItem>
+        <BulletItem><strong class="text-text">Sistemas de Recomendação Educacionais:</strong> Adaptação dinâmica de caminhos de estudo orientados por Large Language Models (LLMs) e SLMs locais.</BulletItem>
       </ul>
     </section>
 
     <!-- Publications List -->
     <section class="section">
-      <h2 class="text-h2 font-display text-ink">
-        Publicações Acadêmicas
-      </h2>
+      <SectionHeader title="Publicações Acadêmicas" />
       <div class="space-y-8 pt-8">
         {
           publications.map((pub, i) => (
-            <div class:list={[i > 0 && "border-t border-rule pt-8"]}>
+            <div class:list={[i > 0 && "border-t border-line pt-8"]}>
               <div class="mb-4">
-                <span class="font-mono text-[10px] px-2 py-0.5 border border-rule text-ink-2 uppercase tracking-widest bg-paper-3 inline-block mb-2">
-                  {pub.year}
-                </span>
+                <TagPill tag={pub.year} class="mb-2" />
                 {pub.role === "coautor" && (
-                  <span class="font-mono text-[10px] px-2 py-0.5 border border-rule text-ink-3 uppercase tracking-widest inline-block mb-2 ml-1">
-                    Coautor
-                  </span>
+                  <TagPill tag="Coautor" class="mb-2 ml-1" />
                 )}
-                <span class="block text-ink-2 text-[11px] font-bold uppercase tracking-wider font-mono mb-2">
+                <span class="mono block mb-2">
                   {pub.venue}
                 </span>
-                <h3 class="text-xl sm:text-2xl font-display text-ink mt-2">
+                <h3 class="text-xl sm:text-2xl font-display text-text mt-2">
                   {pub.title}
                 </h3>
                 <AuthorList authors={pub.authors} />
               </div>
-              <p class="text-ink-2 text-sm leading-relaxed mb-4 font-light">
+              <p class="text-text-2 text-sm leading-relaxed mb-4 font-light">
                 {pub.abstract}
               </p>
               {pub.pdfUrl && (
                 <a
                   href={pub.pdfUrl}
-                  class="inline-flex items-center gap-2 py-1 mr-4 text-xs font-bold uppercase tracking-wider text-accent hover:text-ink transition-colors"
+                  class="btn btn--quiet mr-4"
                 >
                   Baixar PDF
                 </a>
@@ -72,7 +66,7 @@ import AuthorList from "../components/AuthorList.astro";
                   href={pub.doi}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 py-1 text-xs font-bold uppercase tracking-wider text-accent hover:text-ink transition-colors"
+                  class="btn btn--quiet"
                 >
                   Acessar DOI da Publicação
                 </a>
@@ -82,7 +76,7 @@ import AuthorList from "../components/AuthorList.astro";
                   href={pub.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 py-1 text-xs font-bold uppercase tracking-wider text-accent hover:text-ink transition-colors"
+                  class="btn btn--quiet"
                 >
                   {pub.urlLabel ?? "Acessar Publicação no Repositório"}
                 </a>
@@ -96,17 +90,15 @@ import AuthorList from "../components/AuthorList.astro";
     {
       theses.length > 0 && (
         <section class="section">
-          <h2 class="text-h2 font-display text-ink">Trabalhos de Conclusão</h2>
+          <SectionHeader title="Trabalhos de Conclusão" />
           <div class="space-y-6 pt-8">
             {theses.map((t) => (
               <div>
-                <span class="font-mono text-[10px] px-2 py-0.5 border border-rule text-ink-2 uppercase tracking-widest bg-paper-3 inline-block mb-2">
-                  {t.year}
-                </span>
-                <span class="block text-ink-2 text-[11px] font-bold uppercase tracking-wider font-mono mb-2">
+                <TagPill tag={t.year} class="mb-2" />
+                <span class="mono block mb-2">
                   {t.type} · {t.institution}
                 </span>
-                <h3 class="text-xl sm:text-2xl font-display text-ink mt-2">
+                <h3 class="text-xl sm:text-2xl font-display text-text mt-2">
                   <a
                     href={t.url}
                     target="_blank"

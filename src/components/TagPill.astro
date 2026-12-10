@@ -1,0 +1,25 @@
+---
+import { slugifyTag } from "../utils/tags";
+
+interface Props {
+  /**
+   * Rótulo da etiqueta. Com `link`, vira link de tag (a URL sai do slug);
+   * sem `link`, é um chip estático (ano, tipo, venue). Um padrão visual só:
+   * o .tag do design system.
+   * `class` adiciona espaçamento do contexto (mb-2, ml-1...).
+   */
+  tag: string;
+  link?: boolean;
+  class?: string;
+}
+
+const { tag, link = false, class: className = "" } = Astro.props;
+const href = link ? `/blog/tag/${slugifyTag(tag)}` : undefined;
+const classes = `tag tag--tap ${className}`;
+---
+
+{href ? (
+  <a href={href} data-astro-prefetch class={classes}>{tag}</a>
+) : (
+  <span class={classes}>{tag}</span>
+)}

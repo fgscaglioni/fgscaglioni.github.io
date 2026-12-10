@@ -1,0 +1,41 @@
+---
+import type { BlogPost } from "../utils/posts";
+import { formatPostDate } from "../utils/dates";
+import TagPill from "./TagPill.astro";
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, tags } = post.data;
+---
+
+{/*
+  Item de post das listas (journal e página de tag). A busca filtra por
+  .post-card + data-title/data-description, então essa marcação é contrato.
+  A separação é o filete de 1 px do sistema, não padding de seção.
+*/}
+<article
+  class="post-card border-t border-line py-5"
+  data-title={title.toLowerCase()}
+  data-description={description.toLowerCase()}
+>
+  <div class="flex flex-wrap items-center gap-2 mb-3">
+    <time datetime={pubDate.toISOString()} class="mono">
+      {formatPostDate(pubDate)}
+    </time>
+    {tags && tags.length > 0 && (
+      <>
+        <span class="text-text-4">·</span>
+        {tags.map((tag) => (
+          <TagPill {tag} link />
+        ))}
+      </>
+    )}
+  </div>
+  <h2 class="mb-2">
+    <a href={`/blog/${post.id}`} data-astro-prefetch class="link-plain">{title}</a>
+  </h2>
+  <p class="small">{description}</p>
+</article>

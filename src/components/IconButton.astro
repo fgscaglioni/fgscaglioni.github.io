@@ -1,0 +1,26 @@
+---
+/**
+ * Ícone de ação da barra: .btn--quiet + .btn--icon (alvo quadrado de --h-field,
+ * hover e foco do sistema). Com `href`, vira link; sem `href`, vira botão
+ * (a navbar liga por id).
+ */
+interface Props {
+  label: string;
+  href?: string;
+  id?: string;
+  class?: string;
+}
+
+const { label, href, id, class: className = "" } = Astro.props;
+const classes = `btn btn--quiet btn--icon ${className}`;
+---
+
+{href ? (
+  <a href={href} class={classes} aria-label={label}>
+    <slot />
+  </a>
+) : (
+  <button id={id} type="button" class={classes} aria-label={label}>
+    <slot />
+  </button>
+)}

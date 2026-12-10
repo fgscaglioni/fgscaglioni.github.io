@@ -2,9 +2,9 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
-import svelte from '@astrojs/svelte';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseFrontmatter } from './scripts/frontmatter.mjs';
 
 /**
  * lastmod real por post (updated || pubDate).
@@ -18,11 +18,9 @@ function buildLastmodMap() {
   if (!fs.existsSync(dir)) return map;
   for (const file of fs.readdirSync(dir)) {
     if (!file.endsWith('.md')) continue;
-    const frontmatter = fs.readFileSync(path.join(dir, file), 'utf-8').split('---')[1] ?? '';
-    const updated = frontmatter.match(/^updated:\s*([\d-]{10})/m)?.[1];
-    const pubDate = frontmatter.match(/^pubDate:\s*([\d-]{10})/m)?.[1];
-    const date = updated || pubDate;
-    if (date) map[`/blog/${file.replace(/\.md$/, '')}/`] = date;
+    const parsed = parseFrontmatter(fs.readFileSync(path.join(dir, file), 'utf-8'));
+    const date = parsed?.data.updated || parsed?.data.pubDate;
+    if (date) map[`/blog/${file.replace(/\.md$/, '')}/`] = String(date).slice(0, 10);
   }
   return map;
 }
@@ -54,6 +52,21 @@ export default defineConfig({
     },
   },
   integrations: [
+    {
+      name: "rotas-ocultas",
+      hooks: {
+        /**
+         * Páginas pessoais em andamento, que não entram no site publicado: as
+         * rotas só existem em `astro dev` ou quando SHOW_HIDDEN=1 vai junto do
+         * build. Sem isso, nada em src/pages-ocultas é compilado.
+         */
+        "astro:config:setup": ({ command, injectRoute }) => {
+          if (command !== "dev" && process.env.SHOW_HIDDEN !== "1") return;
+          injectRoute({ pattern: "/viagens", entrypoint: "./src/pages-ocultas/viagens.astro" });
+          injectRoute({ pattern: "/midia", entrypoint: "./src/pages-ocultas/midia.astro" });
+        },
+      },
+    },
     sitemap({
       filter: (page) => !page.includes('/blog/tag/'),
       serialize: (item) => {
@@ -68,7 +81,6 @@ export default defineConfig({
         return item;
       },
     }),
-    svelte(),
   ],
   vite: {
     plugins: [tailwindcss()],

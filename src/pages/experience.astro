@@ -20,20 +20,20 @@ import BulletItem from "../components/BulletItem.astro";
     <!-- Timeline -->
     <div class="relative timeline-line pl-8 sm:pl-10">
       {experiences.map((exp, i) => (
-        <section class:list={["section", i === 0 && "section-first"]}>
+        <section class:list={["pt-10 border-t border-line", i === 0 && "pt-0 border-t-0"]}>
           <div class="relative">
             <!-- Dot -->
-            <div class={`absolute -left-[37px] sm:-left-[45px] w-2 h-2 border mt-2.5 transition-colors ${exp.current ? 'border-accent bg-accent' : 'border-rule-strong bg-paper-2'}`}>
+            <div class={`absolute -left-[37px] sm:-left-[45px] w-2 h-2 border mt-2.5 transition-colors ${exp.current ? 'border-accent bg-accent' : 'border-line-strong bg-surface'}`}>
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4 border-b border-rule pb-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4 border-b border-line pb-4">
               <div>
-                <h3 class="text-xl sm:text-2xl font-display text-ink">{exp.role}</h3>
-                <a href={exp.url} target="_blank" rel="noopener noreferrer" class="text-ink-2 hover:text-ink text-xs font-bold uppercase tracking-wider transition-colors inline-block mt-1 py-1">
-                  {exp.company} <span class="text-ink-2 font-medium ml-1">({exp.tag})</span>
+                <h3 class="text-xl sm:text-2xl font-display text-text">{exp.role}</h3>
+                <a href={exp.url} target="_blank" rel="noopener noreferrer" class="text-text-2 hover:text-text text-xs font-bold uppercase tracking-wider transition-colors inline-block mt-1 py-1">
+                  {exp.company} <span class="text-text-2 font-medium ml-1">({exp.tag})</span>
                 </a>
               </div>
-              <span class={`font-mono text-[10px] px-2.5 py-1 uppercase tracking-widest border flex-shrink-0 self-start ${exp.current ? 'text-accent border-accent' : 'bg-paper-3 text-ink-2 border-rule'}`}>
+              <span class={`font-mono text-[11px] px-2.5 py-1 uppercase tracking-widest border flex-shrink-0 self-start ${exp.current ? 'text-accent border-accent' : 'bg-sunken text-text-2 border-line'}`}>
                 {exp.period}
               </span>
             </div>
@@ -43,9 +43,9 @@ import BulletItem from "../components/BulletItem.astro";
               ))}
             </ul>
             {exp.skills.length > 0 && (
-              <div class="flex flex-wrap gap-1.5 pt-4 border-t border-rule border-dashed">
+              <div class="flex flex-wrap gap-1.5 pt-4 border-t border-line border-dashed">
                 {exp.skills.map(skill => (
-                  <span class="px-2 py-0.5 rounded-none bg-paper-3 text-ink-2 text-[11px] uppercase font-bold tracking-wider border border-rule hover:border-rule transition-colors">
+                  <span class="tag">
                     {skill}
                   </span>
                 ))}

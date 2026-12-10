@@ -1,8 +1,18 @@
 ---
 import "../styles/global.css";
-import Icon from "../components/Icon.svelte";
 import Footer from "../components/Footer.astro";
 import { ClientRouter } from "astro:transitions";
+import { socialLinks, academicLinks } from "../data/siteData";
+// Tema e acento vêm do js/theme.js do design system, não de um script copiado
+// aqui: mesma chave de localStorage (fgscaglioni-theme), mesmo atributo
+// (data-theme). O `?raw` mantém a execução síncrona no <head>, antes da
+// primeira pintura, sem depender de bundle assíncrono.
+import themeSource from "@fgscaglioni/design/js/theme?raw";
+
+// O comentário do theme.js cita "</script>" literalmente, e isso fecharia o
+// <script> inline na cara do navegador: o resto do arquivo viraria texto na
+// página. A barra invertida não muda o JS (é comentário) e evita o fechamento.
+const themeInit = themeSource.replace(/<\/script/gi, "<\\/script");
 
 interface Props {
   title?: string;
@@ -52,16 +62,7 @@ const person = {
     name: "Universidade Federal de Pelotas (UFPel)",
     url: "https://ufpel.edu.br/",
   },
-  sameAs: [
-    "https://scholar.google.com/citations?user=fZEKGvUAAAAJ",
-    "https://orcid.org/0000-0002-9749-2077",
-    "https://lattes.cnpq.br/0870115674210417",
-    "https://www.researchgate.net/profile/Fabricio-Scaglioni",
-    "https://www.semanticscholar.org/author/2202206947",
-    "https://github.com/fgscaglioni",
-    "https://www.linkedin.com/in/fgscaglioni/",
-    "https://medium.com/@fgscaglioni",
-  ],
+  sameAs: [...socialLinks, ...academicLinks].map((l) => l.url),
 };
 
 const website = {
@@ -92,7 +93,7 @@ const breadcrumb = isBlogPost && slug ? {
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Início", item: `${siteUrl}/` },
-    { "@type": "ListItem", position: 2, name: "Journal", item: `${siteUrl}/blog/` },
+    { "@type": "ListItem", position: 2, name: "Artigos", item: `${siteUrl}/blog/` },
     { "@type": "ListItem", position: 3, name: title, item: canonical },
   ],
 } : null;
@@ -107,16 +108,45 @@ const schemaOrg = {
 <html lang="pt-BR" class="scroll-smooth">
   <head>
     <ClientRouter fallback="animate" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6T5HCKSVKG"
-    ></script>
+    <!-- Google Analytics: só carrega sem Do Not Track (ver /privacidade) -->
     <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
-      gtag("js", new Date());
-      gtag("config", "G-6T5HCKSVKG");
+      (function () {
+        if (navigator.doNotTrack === "1" || navigator.doNotTrack === "yes") return;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=G-6T5HCKSVKG";
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        window.gtag("config", "G-6T5HCKSVKG");
+      })();
     </script>
     <meta charset="UTF-8" />
+    <!-- Tema e acento antes da primeira pintura (js/theme.js do sistema):
+         quem salvou "escuro" não vê o site claro piscar. -->
+    <script is:inline set:html={themeInit} />
+    <!-- O ClientRouter substitui os atributos de <html> pelos da página nova,
+         que é gerada estaticamente e não conhece a preferência salva. Sem isto,
+         trocar de página pelo menu devolve o site para o tema padrão. Guardar
+         antes da troca e reaplicar depois mantém o tema em qualquer navegação. -->
+    <script is:inline>
+      (function () {
+        var raiz = document.documentElement;
+        var guardado = null;
+        document.addEventListener("astro:before-swap", function () {
+          guardado = {
+            tema: raiz.getAttribute("data-theme"),
+            acento: raiz.getAttribute("data-accent"),
+          };
+        });
+        document.addEventListener("astro:after-swap", function () {
+          if (!guardado) return;
+          if (guardado.tema) raiz.setAttribute("data-theme", guardado.tema);
+          if (guardado.acento) raiz.setAttribute("data-accent", guardado.acento);
+        });
+      })();
+    </script>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <meta
       name="viewport"
@@ -161,19 +191,29 @@ const schemaOrg = {
       as="font"
       type="font/woff2"
       crossorigin
-      href="/fonts/manrope-var-latin.woff2"
+      href="/fonts/inter-400-latin.woff2"
     />
     <link
       rel="preload"
       as="font"
       type="font/woff2"
       crossorigin
-      href="/fonts/instrument-serif-400-latin.woff2"
+      href="/fonts/inter-tight-600-latin.woff2"
+    />
+    <!-- Mono também é preload: rótulos e datas usam a fonte acima da dobra, e
+         sem preload ela entrava ~600ms depois, com o texto trocando de fonte
+         à vista (sensação de página "ainda carregando"). -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/fonts/jetbrains-mono-var-latin.woff2"
     />
   </head>
-  <body class="bg-paper text-ink-2 font-body antialiased min-h-screen relative overflow-x-hidden">
+  <body class="bg-bg text-text-2 font-body antialiased min-h-screen relative overflow-x-hidden">
     <!-- Skip to content link for keyboard navigation -->
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-ink focus:text-paper focus:rounded-none focus:text-sm focus:font-bold focus:outline-none">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-text focus:text-bg focus:rounded-none focus:text-sm focus:font-bold focus:outline-none">
       Pular para o conteúdo
     </a>
 

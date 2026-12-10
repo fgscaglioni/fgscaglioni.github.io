@@ -1,10 +1,11 @@
 ---
 import { slugifyTag, sortTagsByFrequency } from "../utils/tags";
+import type { BlogPost } from "../utils/posts";
 
 interface Props {
   allTags: string[];
   activeTag?: string;
-  posts: any[];
+  posts: BlogPost[];
 }
 
 const { allTags, activeTag, posts } = Astro.props;
@@ -15,16 +16,10 @@ const rest = sorted.slice(5);
 const isActive = (tag: string) => !!activeTag && slugifyTag(tag) === activeTag;
 ---
 
-<div class="flex flex-wrap items-center gap-2 mb-8">
-  <a
-    href="/blog"
-    data-astro-prefetch
-    class={`px-3 py-1.5 border text-xs font-bold uppercase tracking-wider transition-colors duration-200 ${
-      !activeTag
-        ? "bg-ink text-paper border-ink"
-        : "bg-paper-3 text-ink-2 border-rule hover:text-ink"
-    }`}
-  >
+{/* Filtro de tags com o .tag do sistema: o ativo é .tag--on (acento suave),
+    não uma pílula pintada de tinta. */}
+<div class="stack mb-8">
+  <a href="/blog" data-astro-prefetch class:list={["tag", "tag--tap", !activeTag && "tag--on"]}>
     Todos
   </a>
 
@@ -32,11 +27,7 @@ const isActive = (tag: string) => !!activeTag && slugifyTag(tag) === activeTag;
     <a
       href={`/blog/tag/${slugifyTag(tag)}`}
       data-astro-prefetch
-      class={`px-3 py-1.5 border text-xs font-bold uppercase tracking-wider transition-colors duration-200 ${
-        isActive(tag)
-          ? "bg-ink text-paper border-ink"
-          : "bg-paper-3 text-ink-2 border-rule hover:text-ink"
-      }`}
+      class:list={["tag", "tag--tap", isActive(tag) && "tag--on"]}
     >
       {tag}
     </a>
@@ -44,19 +35,15 @@ const isActive = (tag: string) => !!activeTag && slugifyTag(tag) === activeTag;
 
   {rest.length > 0 && (
     <details class="relative tag-popover">
-      <summary class="px-3 py-1.5 border border-rule text-xs font-bold uppercase tracking-wider cursor-pointer bg-paper-3 text-ink-2 hover:text-ink transition-colors duration-200 list-none">
+      <summary class="tag tag--tap cursor-pointer list-none">
         +{rest.length} mais
       </summary>
-      <div class="absolute top-full right-0 mt-2 p-3 bg-paper-2 border border-rule z-50 flex flex-wrap gap-2 min-w-[200px]">
+      <div class="absolute top-full left-0 mt-2 p-3 bg-surface border border-line z-50 flex flex-wrap gap-2 w-[min(90vw,420px)] max-h-[50vh] overflow-y-auto">
         {rest.map((tag) => (
           <a
             href={`/blog/tag/${slugifyTag(tag)}`}
             data-astro-prefetch
-            class={`px-3 py-1.5 border text-xs font-bold uppercase tracking-wider transition-colors duration-200 whitespace-nowrap ${
-              isActive(tag)
-                ? "bg-ink text-paper border-ink"
-                : "bg-paper-3 text-ink-2 border-rule hover:text-ink"
-            }`}
+            class:list={["tag", "tag--tap", "whitespace-nowrap", isActive(tag) && "tag--on"]}
           >
             {tag}
           </a>
@@ -65,3 +52,19 @@ const isActive = (tag: string) => !!activeTag && slugifyTag(tag) === activeTag;
     </details>
   )}
 </div>
+
+<script is:inline>
+  // Fecha o popover de tags ao clicar fora dele. Antes esse listener vivia no
+  // SearchBar (acoplamento invisível: só funcionava onde a busca era
+  // renderizada junto). Guarda única para não duplicar com o ClientRouter.
+  (function () {
+    var html = document.documentElement;
+    if (html.dataset.tagPopoverBound === "1") return;
+    html.dataset.tagPopoverBound = "1";
+    document.addEventListener("click", function (e) {
+      var details = document.querySelector("details.tag-popover");
+      if (!details || details.contains(e.target)) return;
+      details.removeAttribute("open");
+    });
+  })();
+</script>

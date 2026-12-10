@@ -1,6 +1,17 @@
+/**
+ * Um autor da publicação. `name` é a forma abreviada da citação (é ela que
+ * aparece na página) e `lattes` é o ID do Currículo Lattes, quando conhecido —
+ * sem ID, o nome sai como texto. IDs foram conferidos em página institucional
+ * ou no próprio artigo, nunca por homônimo.
+ */
+export interface Author {
+  name: string;
+  lattes?: string;
+}
+
 export interface Publication {
   title: string;
-  authors: string;
+  authors: Author[];
   venue: string;
   year: string;
   /** "autor" quando o Fabrício é um dos primeiros autores; "coautor" caso contrário. */
@@ -23,7 +34,11 @@ export interface Publication {
 export const publications: Publication[] = [
   {
     title: "Evaluating SLMs for Predicting Tabular Data: An Essay on Higher Education Dropout",
-    authors: "Scaglioni, F. G., Aguiar, M., and Mattos, J. C. B.",
+    authors: [
+      { name: "Scaglioni, F. G.", lattes: "0870115674210417" },
+      { name: "Aguiar, M.", lattes: "3499616508280892" },
+      { name: "Mattos, J. C. B.", lattes: "5546692436888264" },
+    ],
     venue: "XXXVII Simpósio Brasileiro de Informática na Educação (SBIE 2026)",
     year: "2026",
     role: "autor",
@@ -35,7 +50,12 @@ export const publications: Publication[] = [
   },
   {
     title: "Commit2GemPress: Automatização da Comunicação de Engenharia de Software para a Comunidade Acadêmica via Large Language Models",
-    authors: "Scaglioni, F. G., Noguez, J. H. S., Ávila, C. M. O., and Roque, P. T. N. M.",
+    authors: [
+      { name: "Scaglioni, F. G.", lattes: "0870115674210417" },
+      { name: "Noguez, J. H. S.", lattes: "6671455019025942" },
+      { name: "Ávila, C. M. O." },
+      { name: "Roque, P. T. N. M." },
+    ],
     venue: "Workshop de Tecnologia de Informação e Comunicação das Instituições Federais de Ensino Superior do Brasil (WTICIFES 2026)",
     year: "2026",
     role: "autor",
@@ -46,7 +66,20 @@ export const publications: Publication[] = [
   },
   {
     title: "Effectiveness of an app-delivered, self-management exercise program in public safety workers with chronic low back pain: a randomized controlled trial",
-    authors: "Marins, E. F., Primo, T. T., Vasconcelos, B. B., Carvalho, M. T. X., Oppelt, L. L., Pinheiro, V. H. G., Scaglioni, F. G., et al.",
+    authors: [
+      { name: "Marins, E. F." },
+      { name: "Primo, T. T.", lattes: "5641514282351546" },
+      { name: "Vasconcelos, B. B." },
+      { name: "Carvalho, M. T. X." },
+      { name: "Oppelt, L. L." },
+      { name: "Pinheiro, V. H. G." },
+      { name: "Scaglioni, F. G.", lattes: "0870115674210417" },
+      { name: "Maraschin Junior, D. A." },
+      { name: "Rocha Junior, V. A." },
+      { name: "Caputo, E. L.", lattes: "3370367168725150" },
+      { name: "Del Vecchio, F. B.", lattes: "4479595583234972" },
+      { name: "Alberton, C. L.", lattes: "2775060719288282" },
+    ],
     venue: "Brazilian Journal of Physical Therapy (BJPT)",
     year: "2025",
     role: "coautor",
@@ -56,7 +89,11 @@ export const publications: Publication[] = [
   },
   {
     title: "Enrollment Recommendation System based on Student Profile and Progress",
-    authors: "Scaglioni, F., Aguiar, M., and Mattos, J. C. B.",
+    authors: [
+      { name: "Scaglioni, F.", lattes: "0870115674210417" },
+      { name: "Aguiar, M.", lattes: "3499616508280892" },
+      { name: "Mattos, J. C. B.", lattes: "5546692436888264" },
+    ],
     venue: "2022 XVII Latin American Conference on Learning Technologies (LACLO)",
     year: "2023",
     role: "autor",
@@ -65,7 +102,16 @@ export const publications: Publication[] = [
   },
   {
     title: "Effectiveness of m-health-based core strengthening exercise and health education for public safety workers with chronic non-specific low back pain: study protocol for a superiority randomized controlled trial (SAFEBACK)",
-    authors: "Marins, E. F., Caputo, E. L., Krüger, V. L., Junior, D. M., Scaglioni, F. G., Del Vecchio, F. B., Primo, T. T., and Alberton, C. L.",
+    authors: [
+      { name: "Marins, E. F." },
+      { name: "Caputo, E. L.", lattes: "3370367168725150" },
+      { name: "Krüger, V. L." },
+      { name: "Maraschin Junior, D. A." },
+      { name: "Scaglioni, F. G.", lattes: "0870115674210417" },
+      { name: "Del Vecchio, F. B.", lattes: "4479595583234972" },
+      { name: "Primo, T. T.", lattes: "5641514282351546" },
+      { name: "Alberton, C. L.", lattes: "2775060719288282" },
+    ],
     venue: "Trials",
     year: "2023",
     role: "coautor",
@@ -75,7 +121,11 @@ export const publications: Publication[] = [
   },
   {
     title: "Plataforma de Interação Digital no Contexto de Campus Inteligente",
-    authors: "Scaglioni, F. G., Aguiar, M., and Mattos, J. C. B.",
+    authors: [
+      { name: "Scaglioni, F. G.", lattes: "0870115674210417" },
+      { name: "Aguiar, M.", lattes: "3499616508280892" },
+      { name: "Mattos, J. C. B.", lattes: "5546692436888264" },
+    ],
     venue: "Anais do XXII Encontro de Pós-Graduação (ENPOS)",
     year: "2020",
     role: "autor",
@@ -105,6 +155,6 @@ export const theses: Thesis[] = [
     type: "Dissertação de Mestrado",
     institution: "Programa de Pós-Graduação em Computação, UFPel",
     year: "2021",
-    url: "http://guaiaca.ufpel.edu.br/xmlui/handle/prefix/12891",
+    url: "https://guaiaca.ufpel.edu.br/handle/prefix/12891",
   },
 ];

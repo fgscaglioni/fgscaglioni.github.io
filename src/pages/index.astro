@@ -1,16 +1,17 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
-import Icon from "../components/Icon.svelte";
-import StackList from "../components/StackList.astro";
+import Icon from "../components/Icon.astro";
+import ExternalButton from "../components/ExternalButton.astro";
+import TagPill from "../components/TagPill.astro";
+import SectionHeader from "../components/SectionHeader.astro";
 import BulletItem from "../components/BulletItem.astro";
 import { getCollection } from "astro:content";
+import { publishedPosts } from "../utils/posts";
+import { formatPostDate } from "../utils/dates";
 
 // Posts mais recentes: dá sinal interno (e caminho de descoberta) para o conteúdo do journal.
-const latestPosts = (await getCollection("blog"))
-  .filter((post) => !post.data.draft && !post.data.noindex)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+const latestPosts = publishedPosts(await getCollection("blog"), { indexableOnly: true }).slice(0, 3);
 ---
 
 <BaseLayout
@@ -21,7 +22,7 @@ const latestPosts = (await getCollection("blog"))
 
   <article class="pt-8 pb-4">
     <!-- Hero: primeira secao, nao repete o fio que o cabecalho ja desenhou -->
-    <section class="section section-first">
+    <section class="pb-2">
       <div
         class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-6"
       >
@@ -34,105 +35,82 @@ const latestPosts = (await getCollection("blog"))
             height="96"
             fetchpriority="high"
             decoding="async"
-            class="w-24 h-24 object-cover border border-rule grayscale"
+            class="w-24 h-24 object-cover border border-line grayscale"
           />
         </div>
         <!-- Info -->
         <div class="flex-grow">
           <div class="flex flex-col sm:flex-row items-center gap-3 mb-2">
-            <h1 class="text-h1 font-display text-ink">
+            <h1>
               Fabrício Scaglioni
             </h1>
-            <span class="inline-flex items-center gap-1.5 text-label text-ink-3 uppercase">
-              <span class="w-1.5 h-1.5 bg-accent inline-block"></span> Disponível
+            <span class="mono inline-flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 bg-accent inline-block"></span> Disponível para colaboração
             </span>
           </div>
           <!-- Positioning Tagline -->
-          <p class="text-ink-2 text-sm mb-4 font-mono uppercase tracking-wider leading-relaxed">
+          <p class="mono mb-4">
             Engenheiro de Software Sênior&nbsp;·&nbsp;Pesquisador em IA
           </p>
           <!-- Social Links -->
           <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <a
-              href="https://www.linkedin.com/in/fgscaglioni/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-2 px-3 py-1.5 border border-rule bg-paper-3 hover:bg-paper-2 hover:text-ink text-xs font-bold uppercase tracking-wider transition-colors duration-150"
-            >
-              <Icon name="linkedin" class="inline" /> LinkedIn
-            </a>
-            <a
-              href="https://github.com/fgscaglioni/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-2 px-3 py-1.5 border border-rule bg-paper-3 hover:bg-paper-2 hover:text-ink text-xs font-bold uppercase tracking-wider transition-colors duration-150"
-            >
-              <Icon name="github" class="inline" /> GitHub
-            </a>
-            <a
-              href="https://medium.com/@fgscaglioni"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-2 px-3 py-1.5 border border-rule bg-paper-3 hover:bg-paper-2 hover:text-ink text-xs font-bold uppercase tracking-wider transition-colors duration-150"
-            >
-              <Icon name="medium" class="inline" /> Medium
-            </a>
+            <ExternalButton href="https://www.linkedin.com/in/fgscaglioni/" icon="linkedin" label="LinkedIn" />
+            <ExternalButton href="https://github.com/fgscaglioni/" icon="github" label="GitHub" />
+            <ExternalButton href="https://medium.com/@fgscaglioni" icon="medium" label="Medium" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- About + Technical Approach: cada coluna abre com o proprio fio -->
-    <div class="grid md:grid-cols-2 gap-x-10">
-      <section class="section">
-        <h2 class="text-h2 font-display text-ink">Sobre mim</h2>
-        <ul class="space-y-3">
-          <BulletItem><strong class="text-ink font-medium">+15 anos</strong> atuando em
+    <!-- Sobre + Habilidades: um fio só, na largura toda, com as duas colunas dentro -->
+    <section class="section">
+      <div class="grid md:grid-cols-2 gap-x-10 gap-y-8">
+        <div>
+          <SectionHeader title="Sobre mim" />
+          <ul class="space-y-3">
+          <BulletItem><strong class="text-text font-medium">+15 anos</strong> atuando em
               todo o ciclo de desenvolvimento — planejamento, arquitetura, frontend
               e backend.</BulletItem>
-          <BulletItem><strong class="text-ink font-medium"
+          <BulletItem><strong class="text-text font-medium"
                 >Doutorando em Ciência da Computação</strong
-              > (UFPel), pesquisando <strong class="text-ink font-medium"
+              > (UFPel), pesquisando <strong class="text-text font-medium"
                 >Inteligência Artificial aplicada à Educação</strong
               >.</BulletItem>
           <BulletItem>Experiência em escalar sistemas em produção — de aplicativos com <strong
-                class="text-ink font-medium">+2k usuários</strong
+                class="text-text font-medium">+2k usuários</strong
               > a APIs institucionais de alta escala.</BulletItem>
         </ul>
-      </section>
+        </div>
 
-      <section class="section">
-        <h2 class="text-h2 font-display text-ink">Competências Chave</h2>
-        <ul class="space-y-3">
-          <BulletItem><strong class="text-ink font-medium"
+        <div>
+          <SectionHeader title="Habilidades" />
+          <ul class="space-y-3">
+          <BulletItem><strong class="text-text font-medium"
                 >Arquitetura de Software</strong
-              > — design e implementação de APIs REST, sistemas containerizados com
-              Docker e pipelines CI/CD.</BulletItem>
-          <BulletItem><strong class="text-ink font-medium"
-                >Desenvolvimento Fullstack</strong
-              > — Laravel, NestJS, Angular, Ionic e PostgreSQL como stacks principais.</BulletItem>
-          <BulletItem><strong class="text-ink font-medium">Pesquisa em ML/IA</strong> —
-              modelos preditivos educacionais, SLMs e revisões sistemáticas publicadas
-              em periódicos internacionais.</BulletItem>
+              > — entrego sistema preparado para produção: modelo de dados, API,
+              containerização e pipeline de entrega.</BulletItem>
+          <BulletItem><strong class="text-text font-medium"
+                >Entrega ponta a ponta</strong
+              > — levo a demanda da definição ao deploy, com a tecnologia que resolve
+              o caso: Python e TypeScript como base de hoje, framework e banco
+              conforme a exigência da solução.</BulletItem>
+          <BulletItem><strong class="text-text font-medium">Pesquisa em ML/IA</strong> —
+              construo modelos preditivos educacionais e avalio sistemas generativos,
+              com resultado publicado em periódicos internacionais.</BulletItem>
         </ul>
-      </section>
-    </div>
-
-    <!-- Stack Section -->
-    <section class="section">
-      <h2 class="text-h2 font-display text-ink">Stack</h2>
-      <StackList />
+        </div>
+      </div>
     </section>
 
     <!-- Latest Posts: liga a home ao conteúdo do journal -->
     {latestPosts.length > 0 && (
       <section class="section">
         <div class="flex items-baseline justify-between gap-4">
-          <h2 class="text-h2 font-display text-ink">Últimos Artigos</h2>
+          <SectionHeader title="Últimos Artigos" />
           <a
             href="/blog"
             data-astro-prefetch
-            class="inline-flex items-center gap-1.5 py-1 text-xs font-bold uppercase tracking-wider text-accent hover:text-ink transition-colors"
+            class="btn btn--quiet"
           >
             Ver todos <Icon name="arrow-right" class="inline" size={10} />
           </a>
@@ -142,40 +120,39 @@ const latestPosts = (await getCollection("blog"))
             <a
               href={`/blog/${post.id}`}
               data-astro-prefetch
-              class="block group border-t border-rule pt-5"
+              class="block group border-t border-line pt-5"
             >
               <div class="flex items-center gap-2 mb-2">
                 <time
                   datetime={post.data.pubDate.toISOString()}
-                  class="font-mono text-[10px] text-ink-2 uppercase tracking-widest"
+                  class="mono"
                 >
-                  {post.data.pubDate.toLocaleDateString("pt-BR", { year: "numeric", month: "short" })}
+                  {formatPostDate(post.data.pubDate, "short")}
                 </time>
                 {post.data.tags && post.data.tags.length > 0 && (
                   <>
-                    <span class="text-ink-2">·</span>
+                    <span class="text-text-2">·</span>
                     {post.data.tags.slice(0, 2).map((tag) => (
-                      <span class="font-mono text-[10px] px-2 py-0.5 border border-rule bg-paper-3 text-ink-2 uppercase tracking-wider">
-                        {tag}
-                      </span>
+                      <TagPill {tag} />
                     ))}
                   </>
                 )}
               </div>
-              <h3 class="text-base font-display text-ink group-hover:text-accent transition-colors">
+              <h3 class="text-text group-hover:text-accent transition-colors">
                 {post.data.title}
               </h3>
-              <p class="text-ink-2 text-xs mt-2 leading-relaxed">{post.data.description}</p>
+              <p class="small mt-2">{post.data.description}</p>
             </a>
           ))}
         </div>
       </section>
     )}
 
-    <!-- Education + Languages -->
-    <div class="grid md:grid-cols-2 gap-x-10">
-      <section class="section">
-        <h2 class="text-h2 font-display text-ink">Formação Acadêmica</h2>
+    <!-- Formação + Idiomas/Certificações: mesma regra, um fio na largura toda -->
+    <section class="section">
+      <div class="grid md:grid-cols-2 gap-x-10 gap-y-8">
+        <div>
+        <SectionHeader title="Formação Acadêmica" />
         <div class="space-y-4">
           {
             [
@@ -218,7 +195,7 @@ const latestPosts = (await getCollection("blog"))
             ].map((item) => (
               <div class="flex items-start gap-3">
                 <div class="mt-1 flex-shrink-0">
-                  <Icon name="circle-dot" class="text-ink-3 inline" />
+                  <Icon name="circle-dot" class="text-text-3 inline" />
                 </div>
                 <div>
                   {item.href ? (
@@ -227,15 +204,15 @@ const latestPosts = (await getCollection("blog"))
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={item.ariaLabel}
-                      class="text-ink text-sm font-medium hover:text-ink transition-colors"
+                      class="text-text text-sm font-medium hover:text-text transition-colors"
                     >
                       {item.inst}
                     </a>
                   ) : (
-                    <span class="text-ink text-sm font-medium">{item.inst}</span>
+                    <span class="text-text text-sm font-medium">{item.inst}</span>
                   )}
-                  <p class="text-ink-2 font-light text-xs">{item.level}</p>
-                  <p class="text-ink-2 text-[11px] font-mono mt-0.5 tracking-wider">
+                  <p class="small">{item.level}</p>
+                  <p class="tok mt-0.5">
                     {item.period}
                   </p>
                 </div>
@@ -243,12 +220,12 @@ const latestPosts = (await getCollection("blog"))
             ))
           }
         </div>
-      </section>
+        </div>
 
-      <div>
-        <section class="section">
-          <h2 class="text-h2 font-display text-ink">Idiomas</h2>
-          <div class="divide-y divide-rule">
+        <div>
+          <div>
+          <SectionHeader title="Idiomas" />
+          <div class="divide-y divide-line">
             {
               [
                 { lang: "Português", level: "Nativo" },
@@ -257,20 +234,20 @@ const latestPosts = (await getCollection("blog"))
                 { lang: "Francês", level: "Básico (Elementary)" },
               ].map((item) => (
                 <div class="flex justify-between items-baseline gap-4 py-2">
-                  <span class="text-xs text-ink-2 font-medium">
+                  <span class="text-sm font-medium text-text">
                     {item.lang}
                   </span>
-                  <span class="text-[11px] font-mono text-ink-2 uppercase tracking-widest text-right">
+                  <span class="mono text-right">
                     {item.level}
                   </span>
                 </div>
               ))
             }
           </div>
-        </section>
+        </div>
 
-        <section class="section">
-          <h2 class="text-h2 font-display text-ink">Certificações</h2>
+        <div class="pt-6 mt-6 border-t border-line">
+          <SectionHeader title="Certificações" />
           <div class="space-y-3">
             {
               [
@@ -293,12 +270,12 @@ const latestPosts = (await getCollection("blog"))
                 },
               ].map((cert) => (
                 <div class="flex items-start gap-2">
-                  <Icon name="shield-halved" class="text-ink-3 mt-1.5 inline" />
+                  <Icon name="shield-halved" class="text-text-3 mt-1.5 inline" />
                   <div>
-                    <h3 class="text-ink text-xs font-medium">
+                    <h3 class="text-text text-xs font-medium">
                       {cert.name}
                     </h3>
-                    <p class="text-ink-2 font-light text-[11px]">
+                    <p class="text-text-2 font-light text-[11px]">
                       {cert.details}
                     </p>
                   </div>
@@ -306,8 +283,9 @@ const latestPosts = (await getCollection("blog"))
               ))
             }
           </div>
-        </section>
+        </div>
       </div>
-    </div>
+      </div>
+    </section>
   </article>
 </BaseLayout>

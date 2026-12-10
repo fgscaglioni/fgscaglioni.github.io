@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import PageHeader from "../components/PageHeader.astro";
+import TagPill from "../components/TagPill.astro";
+import { mediaEntries } from "../data/mediaData";
+import { formatIsoDate } from "../utils/dates";
+
+const rotulo = {
+  citacao: "Citação",
+  entrevista: "Entrevista",
+  republicacao: "Republicação de release",
+  institucional: "Release institucional",
+} as const;
+---
+
+<BaseLayout
+  title="Na mídia | Fabrício Scaglioni"
+  description="Matérias, entrevistas e releases em que Fabrício Scaglioni é citado: pesquisa em IA aplicada à educação e tecnologia para saúde de profissionais da segurança."
+>
+  <Navbar slot="header" />
+
+  <article class="pt-8 pb-16">
+    <PageHeader
+      kicker="Imprensa"
+      title="Na mídia"
+      subtitle="Matérias, entrevistas e releases em que meu nome é citado"
+    />
+
+    <section class="section">
+      <p class="lead mb-10">
+        Registro de onde o trabalho apareceu fora do circuito acadêmico:
+        matéria de imprensa, entrevista ou release da instituição. Cada item
+        aponta para o texto original e, quando houve, para as reproduções nos
+        outros veículos.
+      </p>
+
+      <div class="flex flex-col gap-10">
+        {mediaEntries.map((entry) => (
+          <article class="border-t border-line pt-6">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <time datetime={entry.date} class="mono">{formatIsoDate(entry.date)}</time>
+              <span class="text-text-4" aria-hidden="true">·</span>
+              <span class="mono">{entry.outlet}</span>
+              <TagPill tag={rotulo[entry.kind]} />
+            </div>
+            <h2>
+              <a href={entry.url} target="_blank" rel="noopener noreferrer" class="link-plain">
+                {entry.title}
+              </a>
+            </h2>
+            {entry.note && <p class="small mt-3">{entry.note}</p>}
+
+            {entry.reposts && entry.reposts.length > 0 && (
+              <div class="mt-5">
+                <p class="mono mb-3">
+                  {entry.reposts.length === 1
+                    ? "Reproduzido em"
+                    : `Reproduzido em ${entry.reposts.length} veículos`}
+                </p>
+                <ul class="flex flex-col gap-1">
+                  {entry.reposts.map((repost) => (
+                    <li class="small flex flex-wrap items-baseline gap-2">
+                      <time datetime={repost.date} class="tok">{formatIsoDate(repost.date)}</time>
+                      <a
+                        href={repost.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="link-plain"
+                      >
+                        {repost.outlet}
+                      </a>
+                      {repost.title && <span class="text-text-3">— {repost.title}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>
