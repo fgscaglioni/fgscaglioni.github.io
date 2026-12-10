@@ -51,6 +51,20 @@ describe('workflow de deploy', () => {
     expect(yaml).toContain('pnpm check');
   });
 
+  it('constroi o site antes dos testes, porque a suite le dist/', () => {
+    const linhas = semComentarios(bruto).split('\n');
+    const build = linhas.findIndex((l) => l.includes('withastro/action'));
+    const testes = linhas.findIndex((l) => l.includes('run: pnpm test'));
+    const tipos = linhas.findIndex((l) => l.includes('run: pnpm check'));
+    expect(build, 'o workflow nao constroi o site').toBeGreaterThanOrEqual(0);
+    expect(testes, 'o workflow nao roda pnpm test').toBeGreaterThanOrEqual(0);
+    expect(
+      build,
+      'o build precisa vir antes de pnpm test: media, travels e print leem dist/',
+    ).toBeLessThan(testes);
+    expect(build, 'o build precisa vir antes de pnpm check').toBeLessThan(tipos);
+  });
+
   it('documenta o motivo do travamento no proprio arquivo', () => {
     expect(bruto).toMatch(/versões travadas/i);
   });

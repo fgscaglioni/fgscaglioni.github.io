@@ -31,21 +31,26 @@ jobs:
         uses: actions/checkout@v7
       # Portão bloqueante (T-01 do conselho 2026-11-27): sem teste verde, nada
       # publica. Antes, este job só fazia build e um teste quebrado ia ao ar.
+      #
+      # A ordem aqui não é livre: metade da suíte lê `dist/` (páginas ocultas,
+      # CSS de impressão). Testar antes do build reprovava 3 testes num run em
+      # que o build estava bom. Por isso o build vem primeiro e os testes rodam
+      # sobre o mesmo `dist/` que vai no artefato publicado.
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Instalar dependências
         run: corepack enable && corepack prepare pnpm@11.9.0 --activate && pnpm install --frozen-lockfile
-      - name: Testes
-        run: pnpm test
-      - name: Tipos
-        run: pnpm check
-      - name: Install, build, and upload your site
+      - name: Build e upload do artefato
         uses: withastro/action@v6
         with:
           package-manager: pnpm@11.9.0
           node-version: 22
+      - name: Testes
+        run: pnpm test
+      - name: Tipos
+        run: pnpm check
 
   deploy:
     needs: build
